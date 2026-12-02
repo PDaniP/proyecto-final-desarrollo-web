@@ -7,6 +7,7 @@ function EditarObraModal({
   onClose,
   onGuardar,
   onEliminar,
+  procesando,
 }) {
   //guardo la lista que el usuario selecciona en el modal
   const [nuevaLista, setNuevaLista] = useState(listaActual);
@@ -63,6 +64,7 @@ function EditarObraModal({
             id="nuevaLista"
             value={nuevaLista}
             onChange={(e) => setNuevaLista(e.target.value)}
+            disabled={procesando}
           >
             {opcionesListas.map((opcion) => (
               <option key={opcion.valor} value={opcion.valor}>
@@ -74,23 +76,31 @@ function EditarObraModal({
 
         {/*botones para cancelar o guardar cambios*/}
         <div>
-          <button type="button" onClick={onClose}>
+          <button 
+            type="button" 
+            onClick={onClose}
+            disabled={procesando}
+          >
             Cancelar
           </button>
 
           <button
             type="button"
             onClick={manejarGuardar}
-            disabled={nuevaLista === listaActual}
+            disabled={procesando || nuevaLista === listaActual}
           >
-            Guardar
+            {procesando ? "Guardando..." : "Guardar"}
           </button>
         </div>
 
         {/*para eliminar obra de la lista*/}
         <div>
-          <button type="button" onClick={() => onEliminar(obra)}>
-            Eliminar de la lista
+          <button 
+            type="button" 
+            onClick={() => onEliminar(obra)}
+            disabled = {procesando}
+          >
+            {procesando ? "Procesando..." : "Eliminar de la lista"}
           </button>
         </div>
       </div>

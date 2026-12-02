@@ -24,22 +24,28 @@ export async function getAnimeList() {
         method: "GET",
         credentials: "include",
     });
+
+    //si el usuario no tiene una lista, devuelve null
+    if (response.status === 404) {
+        return null;
+    }
+
     return handleResponse(response);
 }
 
 //obtener la lista de mangas del usuario
-export async function getMangaList(userId) {
-    if (!userId) {
-        throw new Error("Se necesita el id del usuario");
-    }
-
-    const response = await fetch(
-        `${API_URL}/manga-list/${encodeURIComponent(userId)}`,
+export async function getMangaList() {
+    const response = await fetch(`${API_URL}/manga-list/lista}`,
         {
             method: "GET",
             credentials: "include",
         }
     );
+
+    if (response.status === 404) {
+        return null;
+    }
+
     return handleResponse(response);
 }
 
@@ -55,6 +61,8 @@ export async function moveAnimeToList(anime, lista) {
             animeId: anime.animeid,
             animeTitle: anime.animeTitle,
             animeCoverImage: anime.animeCoverImage,
+            episodiosVistos: anime.episodiosVistos ?? 0,
+            episodiosTotales: anime.episodiosTotales ?? null,
             lista,
         }),
     });

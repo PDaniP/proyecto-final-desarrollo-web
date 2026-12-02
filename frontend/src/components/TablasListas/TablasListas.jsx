@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import EditarObraModal from "./EditarObraModal";
 import TablaAnime from "./TablaAnime";
 import TablaManga from "./Tablamanga";
 import CardsAnime from "./CardsAnime";
 import CardsManga from "./CardsManga";
+import {
+  getAnimeList,
+  getMangaList,
+  moveAnimeToList,
+  removeAnimeFromList,
+  moveMangaToList,
+  removeMangaFromList,
+} from "../../services/lists.api";
 
 function TablasListas({
   titulo,
-  datos = [],
   cargando = false,
   error = null,
   listaActual,
@@ -24,12 +31,77 @@ function TablasListas({
   const [obraSeleccionada, setObraSeleccionada] = useState(null);
   //controlo si el modal esta abiuerto o cerrado
   const [modalAbierto, setModalAbierto] = useState(false);
+  //controlo si se esta realizando una operacion
+  const [procesando, setProcesando] = useState(false);
+  //guardo errores de operaciones
+  const [errorOperacion, setErrorOperacion] = useState("");
+  //guardo los errores al cargar las listas desde el back
+  const [errorCarga, setErrorCarga] = useState("");
+  //guardo una copia local de las series para actaulizar la lista
+  const [datosLocales, setDatosLocales] = useState([]);
+  //controlo la carga de las listas desde el backend
+  const [cargandoLista, setCargandoLista] = useState(false);
+
 
   //obtengo la lista correspondiente al tipo de contenido
   const listaActualContenido =
     typeof listaActual === "object"
       ? listaActual[tipoContenido]
       : listaActual;
+
+  //obtengo el nombre del array correspondiente a cada lista
+  const obtenerNombreLista = (tipo, lista) => {
+    const listas = {
+      anime: {
+        completado: "animeCompletado",
+        enProgreso: "animeEnProgreso",
+        planToWatch: "animePlanToWatch",
+        dropped: "animeDropped",
+      },
+      manga: {
+        completado: "mangaCompletado",
+        enProgreso: "mangaEnProgreso",
+        planToRead: "mangaPlanToRead",
+        dropped: "mangaDropped",
+      },
+    };
+
+    return listas[tipo]?.[lista];
+  };
+
+  //cargo las series correspondientes al tipo y lista elegido
+  const cargarLista = async () => {
+    try {
+      setCargandoLista(true);
+      setErrorCarga("");
+
+      //consulto el back segun tipo de contenido
+      const respuesta = 
+        tipoContenido === "anime"
+          ? await getAnimeList()
+          : await getMangaList();
+
+      //obtengo el nombre del array que necesito
+      const nombreLista = obtenerNombreLista(
+        tipoContenido,
+        listaActualContenido
+      );
+
+      //guardo las obras encontradas o un array vacio
+      setDatosLocales(respuesta?.[nombreLista] ?? []);
+    } catch (error) {
+      setErrorCarga(error.message);
+      setDatosLocales([]);
+    } finally {
+      setCargandoLista(false);
+    }
+  };
+
+  //cargo nuevamente cuando cambia el tipo o la lista elegida
+  useEffect(() => {
+    cargarLista();
+  }, [tipoContenido, listaActualContenido]);
+
 
   //abro el modal y guardo la obra que quiero editar
   const abrirModalEditar = (obra) => {
@@ -43,8 +115,79 @@ function TablasListas({
     setObraSeleccionada(null);
   };
 
+  //cambio serie de lista
+  const manejarGuardar = async (obra, nuevaLista) => {
+    //para evitar ejecutar una operacion con otra en curso
+    if (procesando) return;
+
+    setProcesando(true);
+    setErrorOperacion("");
+
+    try {
+      //elijo la funcion segun tipo de contenido
+      if (tipoContenido === "anime") {
+        await moveAnimeToList(obra, nuevaLista);
+      } else {
+        await moveMangaToList(obra, nuevaLista);
+      }
+
+      //quito la serie de la lista que estamos viendo
+      setDatosLocales((obrasActuales) =>
+        obrasActuales.filter((item) =>
+          tipoContenido === "anime"
+            ? item.animeid !== obra.animeid
+            : item.mangaid !== obra.mangaid
+        )
+      );
+
+      cerrarModalEditar();
+    } catch (error) {
+      setErrorOperacion(error.message)
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  //elimino serie de la lista
+  const manejarEliminar = async (obra) => {
+    if (procesando) return;
+
+    //pido confirmacion antes de eliminar
+    const confirmar = window.confirm(
+      `¿Estas seguro que quieres eliminar "${tipoContenido === "anime" ? obra.animeTitle : obra.mangaTitle}" de tu lista?`
+    );
+
+    if (!confirmar) return;
+
+    setProcesando(true);
+    setErrorOperacion("");
+
+    try {
+      if (tipoContenido === "anime") {
+        await removeAnimeFromList(obra, listaActualContenido);
+      } else {
+        await removeMangaFromList(obra, listaActualContenido);
+      }
+
+      //quito la serie eliminada de la vista
+      setDatosLocales((obrasActuales) =>
+        obrasActuales.filter((item) =>
+          tipoContenido === "anime"
+            ? item.animeid !== obra.animeid
+            : item.mangaid !== obra.mangaid
+        )
+      );
+
+      cerrarModalEditar();
+    } catch (error) {
+      setErrorOperacion(error.message);
+    } finally {
+      setProcesando(false);
+    }
+  };
+
   //filtro las cosas segun tipo contenido y texto buscado
-  const datosFiltrados = datos.filter((obra) => {
+  const datosFiltrados = datosLocales.filter((obra) => {
     //elijo el campo que tiene el titulo
     const tituloObra =
       tipoContenido === "anime" ? obra.animeTitle : obra.mangaTitle;
@@ -70,7 +213,7 @@ function TablasListas({
   });
 
   //aca es cuando obtenermos los datos del servidor
-  if (cargando) {
+  if (cargando || cargandoLista) {
     return (
       <section>
         <h1>{titulo}</h1>
@@ -79,11 +222,11 @@ function TablasListas({
     );
   }
   //por si ocurre un error al obtener datos
-  if (error) {
+  if (error || errorCarga) {
     return (
       <section>
         <h1>{titulo}</h1>
-        <p>{error}</p>
+        <p>{error || errorCarga}</p>
       </section>
     );
   }
@@ -92,6 +235,7 @@ function TablasListas({
     <section>
       {/*encabezado de la pagina*/}
       <h1>{titulo}</h1>
+      {errorOperacion && <p>{errorOperacion}</p>}
 
       {/*selector para alternar entre manga y anime*/}
       <div>
@@ -209,12 +353,9 @@ function TablasListas({
           tipoContenido={tipoContenido}
           listaActual={listaActualContenido}
           onClose={cerrarModalEditar}
-          onGuardar={(obra, nuevaLista) => {
-            console.log("Cambiar lista:", obra, nuevaLista);
-          }}
-          onEliminar={(obra) => {
-            console.log("Eliminar obra:", obra);
-          }}
+          onGuardar={manejarGuardar}
+          onEliminar={manejarEliminar}
+          procesando={procesando}
         />
       )}
     </section>
