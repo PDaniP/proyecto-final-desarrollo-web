@@ -14,35 +14,81 @@ import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
 import Abandonadas from "./pages/Listas/Abandonadas";
 import Pausadas from "./pages/Listas/Pausadas";
+import { getCurrentUser, logout } from "./services/auth.api";
 
 function App() {
   const [modalType, setModalType] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem("animangaLoggedIn") === "true";
-  });
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
+  const [authNotice, setAuthNotice] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("animangaLoggedIn", String(isLoggedIn));
-  }, [isLoggedIn]);
+    let active = true;
 
-  const openModal = (type) => setModalType(type);
-  const closeModal = () => setModalType(null);
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
+      })
+      .catch((error) => {
+        if (active && error.status !== 401) {
+          setAuthError("No se pudo verificar la sesión con el servidor.");
+          console.error("Error al verificar la sesión:", error);
+        }
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
 
-  const handleAuthSuccess = () => {
-    setIsLoggedIn(true);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const openModal = (type) => {
+    setAuthNotice("");
+    setModalType(type);
+  };
+  const closeModal = () => {
+    setAuthNotice("");
+    setModalType(null);
+  };
+
+  const handleLoginSuccess = (currentUser) => {
+    setUser(currentUser);
+    setAuthError("");
     closeModal();
+  };
+
+  const handleRegisterSuccess = () => {
+    setAuthNotice("Cuenta creada. Inicia sesión con tu nombre de usuario.");
+    setModalType("login");
+  };
+
+  const handleLogout = async () => {
+    setAuthError("");
+    try {
+      await logout();
+      setUser(null);
+    } catch (error) {
+      setAuthError(error.message || "No se pudo cerrar sesión.");
+      console.error("Error al cerrar sesión:", error);
+    }
   };
 
   return (
     <div className="pageShell">
       <Navbar
-        user={isLoggedIn ? { name: "Usuario" } : null}
+        user={user ? { name: user.username } : null}
+        authLoading={authLoading}
         onOpenLogin={() => openModal("login")}
         onOpenRegister={() => openModal("register")}
+        onLogout={handleLogout}
       />
+      {authError && <p role="alert">{authError}</p>}
 
       <div className="app">
-        <MenuGeneral isLoggedIn={isLoggedIn} />
+        <MenuGeneral isLoggedIn={Boolean(user)} />
 
         <div className="mainContent">
           <main className="main">
@@ -76,7 +122,10 @@ function App() {
                   </div>
                 }
               />
-              <Route path="/login" element={<Login />} />
+              <Route
+                path="/login"
+                element={<Login onSuccess={handleLoginSuccess} />}
+              />
               <Route path="/registro" element={<Registro />} />
               <Route path="/listas/viendo" element={<Viendo />} />
               <Route path="/listas/para-ver" element={<ParaVer />} />
@@ -90,10 +139,14 @@ function App() {
 
       <Modal isOpen={modalType !== null} onClose={closeModal}>
         {modalType === "login" ? (
-          <LoginForm compact onSuccess={handleAuthSuccess} />
+          <LoginForm
+            compact
+            notice={authNotice}
+            onSuccess={handleLoginSuccess}
+          />
         ) : null}
         {modalType === "register" ? (
-          <RegisterForm compact onSuccess={handleAuthSuccess} />
+          <RegisterForm compact onSuccess={handleRegisterSuccess} />
         ) : null}
       </Modal>
     </div>
