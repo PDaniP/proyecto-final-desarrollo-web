@@ -1,15 +1,18 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { register } from "../../services/auth.api";
 import styles from "./RegisterForm.module.css";
 
 function RegisterForm({ compact = false, onSuccess }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     nombre: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
-
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -20,10 +23,15 @@ function RegisterForm({ compact = false, onSuccess }) {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.nombre || !form.email || !form.password || !form.confirmPassword) {
+    if (
+      !form.nombre.trim() ||
+      !form.email.trim() ||
+      !form.password ||
+      !form.confirmPassword
+    ) {
       setError("Todos los campos son obligatorios");
       return;
     }
@@ -39,8 +47,30 @@ function RegisterForm({ compact = false, onSuccess }) {
     }
 
     setError("");
-    console.log("Datos de registro:", form);
-    if (onSuccess) onSuccess();
+    setSubmitting(true);
+
+    try {
+      await register(
+        form.nombre.trim(),
+        form.email.trim().toLowerCase(),
+        form.password
+      );
+
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate("/login", {
+          replace: true,
+          state: {
+            notice: "Cuenta creada. Inicia sesión con tu nombre de usuario.",
+          },
+        });
+      }
+    } catch (error) {
+      setError(error.message || "No se pudo completar el registro.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -53,7 +83,9 @@ function RegisterForm({ compact = false, onSuccess }) {
         <input
           type="text"
           name="nombre"
-          placeholder="Nombre"
+          placeholder="Nombre de usuario"
+          autoComplete="username"
+          required
           value={form.nombre}
           onChange={handleChange}
           className={styles.input}
@@ -63,6 +95,8 @@ function RegisterForm({ compact = false, onSuccess }) {
           type="email"
           name="email"
           placeholder="Correo electrónico"
+          autoComplete="email"
+          required
           value={form.email}
           onChange={handleChange}
           className={styles.input}
@@ -72,6 +106,8 @@ function RegisterForm({ compact = false, onSuccess }) {
           type="password"
           name="password"
           placeholder="Contraseña"
+          autoComplete="new-password"
+          required
           value={form.password}
           onChange={handleChange}
           className={styles.input}
@@ -81,13 +117,15 @@ function RegisterForm({ compact = false, onSuccess }) {
           type="password"
           name="confirmPassword"
           placeholder="Confirmar contraseña"
+          autoComplete="new-password"
+          required
           value={form.confirmPassword}
           onChange={handleChange}
           className={styles.input}
         />
 
-        <button type="submit" className={styles.button}>
-          Registrarse
+        <button type="submit" className={styles.button} disabled={submitting}>
+          {submitting ? "Registrando..." : "Registrarse"}
         </button>
       </form>
     </div>

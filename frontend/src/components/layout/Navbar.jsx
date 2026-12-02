@@ -11,7 +11,13 @@ function SearchIcon() {
   );
 }
 
-function Navbar({ user, onOpenLogin, onOpenRegister }) {
+function Navbar({
+  user,
+  authLoading = false,
+  onOpenLogin,
+  onOpenRegister,
+  onLogout,
+}) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState("Todo");
   const [search, setSearch] = useState("");
@@ -81,7 +87,7 @@ function Navbar({ user, onOpenLogin, onOpenRegister }) {
       </div>
 
       <div className="navbar__right">
-        {!user ? (
+        {authLoading ? null : !user ? (
           <div className={`${styles.authActions} gap-sm`}>
             <button
               type="button"
@@ -114,9 +120,9 @@ function Navbar({ user, onOpenLogin, onOpenRegister }) {
                 <Link to="/profile" className="btn btn-ghost">
                   Perfil
                 </Link>
-                <Link to="/logout" className="btn btn-ghost">
+                <button type="button" onClick={onLogout}>
                   Cerrar sesión
-                </Link>
+                </button>
               </div>
             )}
           </div>
