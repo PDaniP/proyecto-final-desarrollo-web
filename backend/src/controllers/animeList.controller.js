@@ -29,10 +29,10 @@ const añadirAnimeALista = async (req, res) => {
         if (!userList) {
             const newUserList = new AnimeList({
                 userId,
-                animeCompletado: lista === 'completado' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage }] : [],
-                animeEnProgreso: lista === 'enProgreso' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage }] : [],
-                animePlanToWatch: lista === 'planToWatch' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage }] : [],
-                animeDropped: lista === 'dropped' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage }] : []
+                animeCompletado: lista === 'completado' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
+                animeEnProgreso: lista === 'enProgreso' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
+                animePlanToWatch: lista === 'planToWatch' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
+                animeDropped: lista === 'dropped' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : []
             });
             await newUserList.save();
             return res.status(201).json({ message: 'Anime added to the list successfully.' });
@@ -65,11 +65,14 @@ const añadirAnimeALista = async (req, res) => {
         if (userList[listaKey].some(anime => anime.animeid === Number(animeId))) {
             return res.status(400).json({ error: 'Anime already exists in the specified list.' });
         }
-        
+        if (episodes === undefined) {
+            episodes = 0
+        }
         userList[listaKey].push({
             animeid: Number(animeId),
             animeTitle,
-            animeCoverImage
+            animeCoverImage,
+            episodes
         });
         await userList.save();
         return res.status(200).json({ message: 'Anime added to the list successfully.' });

@@ -20,6 +20,14 @@ const mangaListSchema = new mongoose.Schema({
             type: String,
             required: true
         },    
+        episodes:{
+            type: Number,
+            required: true
+        },
+        volumes:{
+            type: Number,
+            required: true
+        }
     }],
     mangaEnProgreso: [{
         mangaid: {
@@ -33,7 +41,15 @@ const mangaListSchema = new mongoose.Schema({
         mangaCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes:{
+            type: Number,
+            required: true
+        },
+        volumes:{
+            type: Number,
+            required: true
+        }
     }],
     mangaPlanToRead: [{
         mangaid: {
@@ -47,7 +63,15 @@ const mangaListSchema = new mongoose.Schema({
         mangaCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes:{
+            type: Number,
+            required: true
+        },
+        volumes:{
+            type: Number,
+            required: true
+        }
     }],
     mangaDropped: [{
         mangaid: {
@@ -61,7 +85,15 @@ const mangaListSchema = new mongoose.Schema({
         mangaCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes:{
+            type: Number,
+            required: true
+        },
+        volumes:{
+            type: Number,
+            required: true
+        }
     }],
 
 });     

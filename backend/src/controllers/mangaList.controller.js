@@ -20,15 +20,22 @@ const añadirMangaALista = async (req, res) => {
     if(!userId || !mangaId || !mangaTitle || !mangaCoverImage || !lista) {
         return res.status(400).json({ error: 'All fields are required.' });
     }
+    let { episodes, volumes } = req.body; 
+    if (episodes === undefined) {
+        episodes = 0;
+    }
+    if (volumes === undefined) {
+        volumes = 0;
+    }
     try{
         const userList = await MangaList.findOne({ userId });
         if (!userList) {
             const newUserList = new MangaList({
                 userId,
-                mangaCompletado: lista === 'completado' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage }] : [],
-                mangaEnProgreso: lista === 'enProgreso' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage }] : [],
-                mangaPlanToRead: lista === 'planToRead' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage }] : [],
-                mangaDropped: lista === 'dropped' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage }] : []
+                mangaCompletado: lista === 'completado' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage, episodes, volumes }] : [],
+                mangaEnProgreso: lista === 'enProgreso' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage, episodes, volumes }] : [],
+                mangaPlanToRead: lista === 'planToRead' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage, episodes, volumes }] : [],
+                mangaDropped: lista === 'dropped' ? [{ mangaid: Number(mangaId), mangaTitle, mangaCoverImage, episodes, volumes }] : []
             });
             await newUserList.save();
             return res.status(201).json({ message: 'Manga added to the list successfully.' });
@@ -63,7 +70,9 @@ const añadirMangaALista = async (req, res) => {
         userList[listaKey].push({
             mangaid: Number(mangaId),
             mangaTitle,
-            mangaCoverImage
+            mangaCoverImage,
+            episodes: episodes || 0,
+            volumes: volumes || 0
         });
         await userList.save();
         return res.status(200).json({ message: 'Manga added to the list successfully.' });

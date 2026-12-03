@@ -19,7 +19,11 @@ const animeListSchema = new mongoose.Schema({
         animeCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes: {
+            type: Number,
+            required: true
+        }    
     }],
     animeEnProgreso: [{
         animeid: {
@@ -34,6 +38,10 @@ const animeListSchema = new mongoose.Schema({
             type: String,
             required: true
         },    
+        episodes: {
+            type: Number,
+            required: true
+        }
     }],
     animePlanToWatch: [{
         animeid: {
@@ -47,7 +55,11 @@ const animeListSchema = new mongoose.Schema({
         animeCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes: {
+            type: Number,
+            required: true
+        }    
     }],
     animeDropped: [{
         animeid: {
@@ -61,7 +73,11 @@ const animeListSchema = new mongoose.Schema({
         animeCoverImage: {
             type: String,
             required: true
-        },    
+        },
+        episodes: {
+            type: Number,
+            required: true
+        }    
     }],
 
 });     
