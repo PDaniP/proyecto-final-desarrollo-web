@@ -45,7 +45,7 @@ function TablaManga({ datos = [], onEditar }) {
                                     </button>
 
                                     <span>
-                                        {manga.capitulosLeidos ?? 0} /{" "}
+                                        {manga.episodes ?? manga.capitulosLeidos ?? 0} /{" "}
                                         {manga.capitulosTotales ?? "?"}
                                     </span>
 
@@ -63,7 +63,7 @@ function TablaManga({ datos = [], onEditar }) {
                                     </button>
 
                                     <span>
-                                        {manga.volumenesLeidos ?? 0} /{" "}
+                                        {manga.volumes ?? manga.volumenesLeidos ?? 0} /{" "}
                                         {manga.volumenesTotales ?? "?"}
                                     </span>
 
