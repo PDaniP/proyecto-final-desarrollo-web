@@ -35,7 +35,7 @@ export async function getAnimeList() {
 
 //obtener la lista de mangas del usuario
 export async function getMangaList() {
-    const response = await fetch(`${API_URL}/manga-list/lista}`,
+    const response = await fetch(`${API_URL}/manga-list/lista`,
         {
             method: "GET",
             credentials: "include",
@@ -54,15 +54,12 @@ export async function moveAnimeToList(anime, lista) {
     const response = await fetch(`${API_URL}/anime-list/add`, {
         method: "POST",
         credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
             animeId: anime.animeid,
             animeTitle: anime.animeTitle,
             animeCoverImage: anime.animeCoverImage,
-            episodiosVistos: anime.episodiosVistos ?? 0,
-            episodiosTotales: anime.episodiosTotales ?? null,
+            episodes: anime.episodes ?? anime.episodiosVistos ?? 0,
             lista,
         }),
     });
@@ -92,13 +89,13 @@ export async function moveMangaToList(manga, lista) {
   const response = await fetch(`${API_URL}/manga-list/add`, {
     method: "POST",
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       mangaId: manga.mangaid,
       mangaTitle: manga.mangaTitle,
       mangaCoverImage: manga.mangaCoverImage,
+      episodes: manga.episodes ?? manga.capitulosLeidos ?? 0,
+      volumes: manga.volumes ?? manga.volumenesLeidos ?? 0,
       lista,
     }),
   });

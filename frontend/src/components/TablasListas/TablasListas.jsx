@@ -49,7 +49,7 @@ function TablasListas({
     typeof listaActual === "object"
       ? listaActual[tipoContenido]
       : listaActual;
-
+/*
   //obtengo el nombre del array correspondiente a cada lista
   const obtenerNombreLista = (tipo, lista) => {
     const listas = {
@@ -69,7 +69,8 @@ function TablasListas({
 
     return listas[tipo]?.[lista];
   };
-
+*/
+/*
   //cargo las series correspondientes al tipo y lista elegido
   const cargarLista = async () => {
     try {
@@ -102,7 +103,65 @@ function TablasListas({
   useEffect(() => {
     cargarLista();
   }, [tipoContenido, listaActualContenido]);
+*/
 
+  //cargo la lista al cambiar el tipo de contenido o la liste elegida
+  useEffect(() => {
+    //evito actualizar los estados con respuestas de solicitudes anteriores
+    let cancelado = false;
+
+    const cargarLista = async () => {
+      try {
+        setCargandoLista(true);
+        setErrorCarga("");
+
+        //consulto el backend segun el tipo de contenido
+        const respuesta =
+          tipoContenido === "anime"
+            ? await getAnimeList()
+            : await getMangaList();
+        
+        //obtengo el nombre del array que necesito
+        const listas = {
+          anime: {
+            completado: "animeCompletado",
+            enProgreso: "animeEnProgreso",
+            planToWatch: "animePlanToWatch",
+            dropped: "animeDropped",
+          },
+          manga: {
+            completado: "mangaCompletado",
+            enProgreso: "mangaEnProgreso",
+            planToRead: "mangaPlanToRead",
+            dropped: "mangaDropped",
+          },
+        };
+
+        const nombreLista = listas[tipoContenido]?.[listaActualContenido];
+
+        //gusrdo las obras encontradas o un array vacio
+        if (!cancelado) {
+          setDatosLocales(respuesta?.[nombreLista] ?? []);
+        }
+      } catch (error) {
+        if (!cancelado) {
+          setErrorCarga(error.message);
+          setDatosLocales([]);
+        }
+      } finally {
+        if (!cancelado) {
+          setCargandoLista(false);
+        }
+      }
+    };
+
+    cargarLista();
+
+    //cancelo la actualizacion si cambia el tipo o la lista
+    return () => {
+      cancelado = true;
+    };
+  }, [tipoContenido, listaActualContenido]);
 
   //abro el modal y guardo la obra que quiero editar
   const abrirModalEditar = (obra) => {
