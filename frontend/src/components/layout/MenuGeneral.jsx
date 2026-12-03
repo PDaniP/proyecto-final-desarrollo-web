@@ -97,12 +97,12 @@ const mainLinks = [
 ];
 
 const personalLinks = [
-  { label: "Mi Lista", icon: <StarIcon /> },
-  { label: "Viendo", icon: <PlayIcon /> },
-  { label: "Completados", icon: <CheckIcon /> },
-  { label: "En pausa", icon: <PauseIcon /> },
-  { label: "Desechados", icon: <TrashIcon /> },
-  { label: "Planeo ver", icon: <ListIcon /> },
+  { to: "/", label: "Mi Lista", icon: <StarIcon /> },
+  { to: "/listas/viendo", label: "Viendo", icon: <PlayIcon /> },
+  { to: "/listas/completas", label: "Completados", icon: <CheckIcon /> },
+  { to: "/listas/pausadas", label: "En pausa", icon: <PauseIcon /> },
+  { to: "/listas/abandonadas", label: "Desechados", icon: <TrashIcon /> },
+  { to: "/listas/para-ver", label: "Planeo ver", icon: <ListIcon /> },
 ];
 
 function MenuGeneral({ isLoggedIn = false }) {
@@ -129,10 +129,10 @@ function MenuGeneral({ isLoggedIn = false }) {
           <div className={styles.divider} aria-hidden="true" />
 
           <div className={styles.userSection}>
-            {personalLinks.map(({ label, icon }) => (
+            {personalLinks.map(({ to, label, icon }) => (
               <NavLink
-                key={label}
-                to="/"
+                key={to}
+                to={to}
                 className={({ isActive }) =>
                   `${styles.userLink} ${isActive ? styles.active : ""}`
                 }
