@@ -26,13 +26,13 @@ function CardsManga({ datos = [], onEditar}) {
                         <div className={styles.cardMetrics}>
                             <p className={styles.metricLabel}>Capítulos leídos</p>
                             <div className={styles.progress}>
-                                <button className={styles.progressButton} type="button" disabled aria-label="Reducir capítulos leídos">
+                                <button className={styles.progressButton} type="button" aria-label="Reducir capítulos leídos">
                                     -
                                 </button>
                                 <span>
                                     {manga.capitulosLeidos ?? 0} / {manga.capitulosTotales ?? "?"}
                                 </span>
-                                <button className={styles.progressButton} type="button" disabled aria-label="Aumentar capítulos leídos">
+                                <button className={styles.progressButton} type="button" aria-label="Aumentar capítulos leídos">
                                     +
                                 </button>
                             </div>
@@ -41,13 +41,13 @@ function CardsManga({ datos = [], onEditar}) {
                         <div className={styles.cardMetrics}>
                             <p className={styles.metricLabel}>Volúmenes leídos</p>
                             <div className={styles.progress}>
-                                <button className={styles.progressButton} type="button" disabled aria-label="Reducir volúmenes leídos">
+                                <button className={styles.progressButton} type="button" aria-label="Reducir volúmenes leídos">
                                     -
                                 </button>
                                 <span>
                                     {manga.volumenesLeidos ?? 0} / {manga.volumenesTotales ?? "?"}
                                 </span>
-                                <button className={styles.progressButton} type="button" disabled aria-label="Aumentar volúmenes leídos">
+                                <button className={styles.progressButton} type="button" aria-label="Aumentar volúmenes leídos">
                                     +
                                 </button>
                             </div>

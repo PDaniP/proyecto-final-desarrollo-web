@@ -38,7 +38,7 @@ function TablaAnime({ datos = [], onEditar }) {
               {/*muestro el progreso de los episodios*/}
               <td>
                 <div className={styles.progress}>
-                  <button className={styles.progressButton} type="button" disabled aria-label="Reducir episodios vistos">
+                  <button className={styles.progressButton} type="button" aria-label="Reducir episodios vistos">
                     -
                   </button>
 
@@ -47,7 +47,7 @@ function TablaAnime({ datos = [], onEditar }) {
                     {anime.episodiosTotales ?? "?"}  
                   </span>
 
-                  <button className={styles.progressButton} type="button" disabled aria-label="Aumentar episodios vistos">
+                  <button className={styles.progressButton} type="button" aria-label="Aumentar episodios vistos">
                     +
                   </button>
                 </div>

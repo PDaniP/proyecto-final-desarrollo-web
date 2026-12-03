@@ -40,7 +40,7 @@ function TablaManga({ datos = [], onEditar }) {
                             {/*capitulos*/}
                             <td>
                                 <div className={styles.progress}>
-                                    <button className={styles.progressButton} type="button" disabled aria-label="Reducir capítulos leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Reducir capítulos leídos">
                                         -
                                     </button>
 
@@ -49,7 +49,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.capitulosTotales ?? "?"}
                                     </span>
 
-                                    <button className={styles.progressButton} type="button" disabled aria-label="Aumentar capítulos leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Aumentar capítulos leídos">
                                         +
                                     </button>
                                 </div>
@@ -58,7 +58,7 @@ function TablaManga({ datos = [], onEditar }) {
                             {/*volumenes*/}
                             <td>
                                 <div className={styles.progress}>
-                                    <button className={styles.progressButton} type="button" disabled aria-label="Reducir volúmenes leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Reducir volúmenes leídos">
                                         -
                                     </button>
 
@@ -67,7 +67,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.volumenesTotales ?? "?"}
                                     </span>
 
-                                    <button className={styles.progressButton} type="button" disabled aria-label="Aumentar volúmenes leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Aumentar volúmenes leídos">
                                         +
                                     </button>
                                 </div>
