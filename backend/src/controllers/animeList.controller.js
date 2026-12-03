@@ -1,4 +1,4 @@
-import { AnimeList } from '../models/AnimeListEntry.model.js';
+import { AnimeList } from '../models/animeListEntry.model.js';
 
 const listasPermitidas = [
   'completado',
@@ -12,6 +12,7 @@ const añadirAnimeALista = async (req, res) => {
         return res.status(400).json({ error: 'Invalid list name provided.' });
     }
     const {animeId, animeTitle, animeCoverImage, lista} = req.body;
+    let { episodes } = req.body; 
     const { userId } = req.user;
     if(animeId < 1) {
         return res.status(400).json({ error: 'Invalid anime ID provided.' });
@@ -65,14 +66,11 @@ const añadirAnimeALista = async (req, res) => {
         if (userList[listaKey].some(anime => anime.animeid === Number(animeId))) {
             return res.status(400).json({ error: 'Anime already exists in the specified list.' });
         }
-        if (episodes === undefined) {
-            episodes = 0
-        }
         userList[listaKey].push({
             animeid: Number(animeId),
             animeTitle,
             animeCoverImage,
-            episodes
+            episodes: episodes || 0
         });
         await userList.save();
         return res.status(200).json({ message: 'Anime added to the list successfully.' });

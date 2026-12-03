@@ -1,4 +1,4 @@
-import { MangaList } from '../models/MangaListEntry.model.js';
+import { MangaList } from '../models/mangaListEntry.model.js';
 
 const listasPermitidas = [
   'completado',
@@ -12,6 +12,7 @@ const añadirMangaALista = async (req, res) => {
         return res.status(400).json({ error: 'Invalid list name provided.' });
     }
     const { mangaId, mangaTitle, mangaCoverImage, lista} = req.body;
+    
     const { userId } = req.user;
     if(mangaId < 1) {
         return res.status(400).json({ error: 'Invalid manga ID provided.' });
