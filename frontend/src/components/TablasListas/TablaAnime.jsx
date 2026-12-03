@@ -1,7 +1,9 @@
+import styles from "./TablasListas.module.css";
+
 function TablaAnime({ datos = [], onEditar }) {
   return (
-    <div>
-      <table>
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th>N.º</th>
@@ -16,27 +18,27 @@ function TablaAnime({ datos = [], onEditar }) {
           {datos.map((anime, indice) => (
             <tr key={anime.animeid}>
               {/*mostrar portada*/}
-              <td>{indice + 1}</td>
+              <td className={styles.indexCell}>{indice + 1}</td>
 
               <td>
                 <img
                   src={anime.animeCoverImage}
                   alt={`Portada de ${anime.animeTitle}`}
-                  width="60"
+                  className={styles.cover}
                 />
               </td>
 
               {/*Titulo como enlace*/}
               <td>
-                <a href={`/anime/${anime.animeid}`}>
+                <a className={styles.workLink} href={`/anime/${anime.animeid}`}>
                   {anime.animeTitle}
                 </a>
               </td>
 
               {/*muestro el progreso de los episodios*/}
               <td>
-                <div>
-                  <button type="button" disabled>
+                <div className={styles.progress}>
+                  <button className={styles.progressButton} type="button" disabled aria-label="Reducir episodios vistos">
                     -
                   </button>
 
@@ -45,7 +47,7 @@ function TablaAnime({ datos = [], onEditar }) {
                     {anime.episodiosTotales ?? "?"}  
                   </span>
 
-                  <button type="button" disabled>
+                  <button className={styles.progressButton} type="button" disabled aria-label="Aumentar episodios vistos">
                     +
                   </button>
                 </div>
@@ -54,6 +56,7 @@ function TablaAnime({ datos = [], onEditar }) {
               {/*enlace al modal*/}
               <td>
                 <a
+                  className={styles.editLink}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();

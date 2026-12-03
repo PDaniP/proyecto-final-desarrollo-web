@@ -1,7 +1,9 @@
+import styles from "./TablasListas.module.css";
+
 function TablaManga({ datos = [], onEditar }) {
     return (
-        <div>
-            <table>
+        <div className={styles.tableWrap}>
+            <table className={styles.table}>
                 <thead>
                     <tr>
                         <th>N.º</th>
@@ -17,28 +19,28 @@ function TablaManga({ datos = [], onEditar }) {
                     {datos.map((manga, indice) => (
                         <tr key={manga.mangaid}>
                             {/*pos del manga en la lista*/}
-                            <td>{indice + 1}</td>
+                            <td className={styles.indexCell}>{indice + 1}</td>
 
                             {/*portada*/}
                             <td>
                                 <img 
                                     src={manga.mangaCoverImage} 
                                     alt={`Portada de ${manga.mangaTitle}`}
-                                    width="60" 
+                                    className={styles.cover}
                                 />
                             </td>
 
                             {/*titulo*/}
                             <td>
-                                <a href={`/manga/${manga.mangaid}`}>
+                                <a className={styles.workLink} href={`/manga/${manga.mangaid}`}>
                                     {manga.mangaTitle}
                                 </a>
                             </td>
 
                             {/*capitulos*/}
                             <td>
-                                <div>
-                                    <button type="button" disabled>
+                                <div className={styles.progress}>
+                                    <button className={styles.progressButton} type="button" disabled aria-label="Reducir capítulos leídos">
                                         -
                                     </button>
 
@@ -47,7 +49,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.capitulosTotales ?? "?"}
                                     </span>
 
-                                    <button type="button" disabled>
+                                    <button className={styles.progressButton} type="button" disabled aria-label="Aumentar capítulos leídos">
                                         +
                                     </button>
                                 </div>
@@ -55,8 +57,8 @@ function TablaManga({ datos = [], onEditar }) {
 
                             {/*volumenes*/}
                             <td>
-                                <div>
-                                    <button type="button" disabled>
+                                <div className={styles.progress}>
+                                    <button className={styles.progressButton} type="button" disabled aria-label="Reducir volúmenes leídos">
                                         -
                                     </button>
 
@@ -65,7 +67,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.volumenesTotales ?? "?"}
                                     </span>
 
-                                    <button type="button" disabled>
+                                    <button className={styles.progressButton} type="button" disabled aria-label="Aumentar volúmenes leídos">
                                         +
                                     </button>
                                 </div>
@@ -74,6 +76,7 @@ function TablaManga({ datos = [], onEditar }) {
                             {/*editar*/}
                             <td>
                                 <a 
+                                    className={styles.editLink}
                                     href="#"
                                     onClick={(e) => {
                                         e.preventDefault();

@@ -4,6 +4,7 @@ import TablaAnime from "./TablaAnime";
 import TablaManga from "./Tablamanga";
 import CardsAnime from "./CardsAnime";
 import CardsManga from "./CardsManga";
+import styles from "./TablasListas.module.css";
 import {
   getAnimeList,
   getMangaList,
@@ -215,95 +216,107 @@ function TablasListas({
   //aca es cuando obtenermos los datos del servidor
   if (cargando || cargandoLista) {
     return (
-      <section>
-        <h1>{titulo}</h1>
-        <p>Cargando listas...</p>
+      <section className={styles.page}>
+        <h1 className={styles.title}>{titulo}</h1>
+        <p className={styles.status}>Cargando listas...</p>
       </section>
     );
   }
   //por si ocurre un error al obtener datos
   if (error || errorCarga) {
     return (
-      <section>
-        <h1>{titulo}</h1>
-        <p>{error || errorCarga}</p>
+      <section className={styles.page}>
+        <h1 className={styles.title}>{titulo}</h1>
+        <p className={styles.error} role="alert">{error || errorCarga}</p>
       </section>
     );
   }
 
   return (
-    <section>
-      {/*encabezado de la pagina*/}
-      <h1>{titulo}</h1>
-      {errorOperacion && <p>{errorOperacion}</p>}
+    <section className={styles.page}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{titulo}</h1>
+      </header>
+      {errorOperacion && <p className={styles.error} role="alert">{errorOperacion}</p>}
 
-      {/*selector para alternar entre manga y anime*/}
-      <div>
-        <button
-          type="button"
-          className={tipoContenido === "anime" ? "seleccionado" : ""}
-          onClick={() => setTipoContenido("anime")}
-        >
-          Anime
-        </button>
+      <div className={styles.toolbar}>
+        <div className={styles.controlGroup}>
+          <span className={styles.controlLabel}>Contenido</span>
+          <div className={styles.segmentGroup} role="group" aria-label="Tipo de contenido">
+            <button
+              type="button"
+              className={`${styles.segmentButton} ${tipoContenido === "anime" ? styles.selected : ""}`}
+              aria-pressed={tipoContenido === "anime"}
+              onClick={() => setTipoContenido("anime")}
+            >
+              Anime
+            </button>
 
-        <button
-          type="button"
-          className={tipoContenido === "manga" ? "seleccionado" : ""}
-          onClick={() => setTipoContenido("manga")}
-        >
-          Manga
-        </button>
+            <button
+              type="button"
+              className={`${styles.segmentButton} ${tipoContenido === "manga" ? styles.selected : ""}`}
+              aria-pressed={tipoContenido === "manga"}
+              onClick={() => setTipoContenido("manga")}
+            >
+              Manga
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.controlGroup}>
+          <span className={styles.controlLabel}>Vista</span>
+          <div className={styles.segmentGroup} role="group" aria-label="Formato de vista">
+            <button
+              type="button"
+              className={`${styles.segmentButton} ${modoVista === "tabla" ? styles.selected : ""}`}
+              aria-pressed={modoVista === "tabla"}
+              onClick={() => setModoVista("tabla")}
+            >
+              Tabla
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.segmentButton} ${modoVista === "cards" ? styles.selected : ""}`}
+              aria-pressed={modoVista === "cards"}
+              onClick={() => setModoVista("cards")}
+            >
+              Cards
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.controlGroup}>
+          <label className={styles.controlLabel} htmlFor="buscarObra">Buscar</label>
+          <input
+            id="buscarObra"
+            type="text"
+            placeholder={`Buscar ${tipoContenido === "anime" ? "anime" : "manga"}...`}
+            className={styles.input}
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.controlGroup}>
+          <label className={styles.controlLabel} htmlFor="ordenamiento">Ordenar por</label>
+          <select
+            id="ordenamiento"
+            className={styles.select}
+            value={ordenamiento}
+            onChange={(e) => setOrdenamiento(e.target.value)}
+          >
+            <option value="titulo-asc">Título (A-Z)</option>
+            <option value="titulo-desc">Título (Z-A)</option>
+          </select>
+        </div>
       </div>
 
-      {/*selector de forma de ver*/}
-      <div>
-        <button
-          type="button"
-          className={modoVista === "tabla" ? "seleccionado" : ""}
-          onClick={() => setModoVista("tabla")}
-        >
-          Tabla
-        </button>
-
-        <button
-          type="button"
-          className={modoVista === "cards" ? "seleccionado" : ""}
-          onClick={() => setModoVista("cards")}
-        >
-          Cards
-        </button>
-      </div>
-
-      {/*buscador*/}
-      <div>
-        <input
-          type="text"
-          placeholder={`Buscar ${tipoContenido === "anime" ? "anime" : "manga"}...`}
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
-      </div>
-
-      {/*selector del criterio de ordenamiento*/}
-      <div>
-        <label htmlFor="ordenamiento">Ordenar por:</label>
-
-        <select
-          id="ordenamiento"
-          value={ordenamiento}
-          onChange={(e) => setOrdenamiento(e.target.value)}
-        >
-          <option value="titulo-asc">Titulo (A-Z)</option>
-          <option value="titulo-desc">Titulo (Z-A)</option>
-        </select>
-      </div>
-
-      {/*lista q corresponde segun la seleccion*/}
-      <div>
-        <h2>{tipoContenido === "anime" ? "Animes" : "Mangas"}</h2>
-
-        <p>Elementos en encontrados: {datosOrdenados.length}</p>
+      <section className={styles.listSection}>
+        <div className={styles.listHeader}>
+          <h2 className={styles.listTitle}>{tipoContenido === "anime" ? "Animes" : "Mangas"}</h2>
+          <p className={styles.count}>Elementos encontrados: {datosOrdenados.length}</p>
+        </div>
 
         {/*vemos en formato tabla*/}
         {modoVista === "tabla" && tipoContenido === "anime" && (
@@ -337,13 +350,13 @@ function TablasListas({
 
         {/*Mensaje cuando no hay elementos*/}
         {datosFiltrados.length === 0 && (
-          <p>
+          <p className={styles.emptyState}>
             {busqueda
-              ? "No se encotraron obras que coinciden con la busqueda."
-              : `Todavia no hay ${tipoContenido === "anime" ? "animes" : "mangas"} en la lista.`}
+              ? "No se encontraron obras que coincidan con la búsqueda."
+              : `Todavía no hay ${tipoContenido === "anime" ? "animes" : "mangas"} en la lista.`}
           </p>
         )}
-      </div>
+      </section>
 
       {/*muestra el modal*/}
       {modalAbierto && obraSeleccionada && (
