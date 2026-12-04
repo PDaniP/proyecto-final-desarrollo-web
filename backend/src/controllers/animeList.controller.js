@@ -30,13 +30,13 @@ const añadirAnimeALista = async (req, res) => {
         if (!userList) {
             const newUserList = new AnimeList({
                 userId,
-                animeCompletado: lista === 'completado' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
-                animeEnProgreso: lista === 'enProgreso' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
-                animePlanToWatch: lista === 'planToWatch' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : [],
-                animeDropped: lista === 'dropped' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: 0 }] : []
+                animeCompletado: lista === 'completado' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: episodes ?? 0 }] : [],//?? quiere deicr que solo usamos 0 cuando episodes se null o undefined
+                animeEnProgreso: lista === 'enProgreso' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: episodes ?? 0 }] : [],
+                animePlanToWatch: lista === 'planToWatch' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: episodes ?? 0 }] : [],
+                animeDropped: lista === 'dropped' ? [{ animeid: Number(animeId), animeTitle, animeCoverImage, episodes: episodes ?? 0 }] : []
             });
             await newUserList.save();
-            return res.status(201).json({ message: 'Anime added to the list successfully.' });
+            return res.status(201).json({ message: 'Anime agregado a la lista exitosamente.' });
         }
         //verificar que el anime no exista en alguna lista antes de agregarlo
         if (userList.animeCompletado.some(anime => anime.animeid === Number(animeId)) ||

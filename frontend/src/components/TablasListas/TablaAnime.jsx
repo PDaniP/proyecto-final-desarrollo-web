@@ -1,7 +1,14 @@
-function TablaAnime({ datos = [], onEditar }) {
+import styles from "./TablasListas.module.css";
+
+function TablaAnime({ 
+        datos = [], 
+        onEditar,
+        onCambiarProgreso = () => {},
+      }) {
+
   return (
-    <div>
-      <table>
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th>N.º</th>
@@ -16,36 +23,35 @@ function TablaAnime({ datos = [], onEditar }) {
           {datos.map((anime, indice) => (
             <tr key={anime.animeid}>
               {/*mostrar portada*/}
-              <td>{indice + 1}</td>
+              <td className={styles.indexCell}>{indice + 1}</td>
 
               <td>
                 <img
                   src={anime.animeCoverImage}
                   alt={`Portada de ${anime.animeTitle}`}
-                  width="60"
+                  className={styles.cover}
                 />
               </td>
 
               {/*Titulo como enlace*/}
               <td>
-                <a href={`/anime/${anime.animeid}`}>
+                <a className={styles.workLink} href={`/anime/${anime.animeid}`}>
                   {anime.animeTitle}
                 </a>
               </td>
 
               {/*muestro el progreso de los episodios*/}
               <td>
-                <div>
-                  <button type="button" disabled>
+                <div className={styles.progress}>
+                  <button className={styles.progressButton} type="button" aria-label="Reducir episodios vistos" onClick={() => onCambiarProgreso(anime, "episodes", -1)}>
                     -
                   </button>
 
                   <span>
-                    {anime.episodiosVistos ?? 0} /{" "}
-                    {anime.episodiosTotales ?? "?"}  
+                    {anime.episodes ?? anime.episodiosVistos ?? 0} / {anime.episodiosTotales ?? "?"}  
                   </span>
 
-                  <button type="button" disabled>
+                  <button className={styles.progressButton} type="button" aria-label="Aumentar episodios vistos" onClick={() => onCambiarProgreso(anime, "episodes", 1)}>
                     +
                   </button>
                 </div>
@@ -54,6 +60,7 @@ function TablaAnime({ datos = [], onEditar }) {
               {/*enlace al modal*/}
               <td>
                 <a
+                  className={styles.editLink}
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();

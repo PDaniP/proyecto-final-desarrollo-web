@@ -1,4 +1,5 @@
 import { useState } from "react";
+import styles from "./TablasListas.module.css";
 
 function EditarObraModal({
   obra,
@@ -45,23 +46,24 @@ function EditarObraModal({
   }
 
   return (
-    <div className="modal-overlay">
+    <div className={styles.modalOverlay}>
       <div
-        className="modal-contenido"
+        className={styles.modal}
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-modal"
       >
-        <h2 id="titulo-modal">Editar obra</h2>
+        <h2 className={styles.modalTitle} id="titulo-modal">Editar obra</h2>
 
-        <p>{tituloObra}</p>
+        <p className={styles.modalWorkTitle}>{tituloObra}</p>
 
         {/*selector de la lista de destino*/}
-        <div>
-          <label htmlFor="nuevaLista">Seleccionar lista:</label>
+        <div className={styles.modalField}>
+          <label className={styles.controlLabel} htmlFor="nuevaLista">Seleccionar lista:</label>
 
           <select
             id="nuevaLista"
+            className={styles.select}
             value={nuevaLista}
             onChange={(e) => setNuevaLista(e.target.value)}
             disabled={procesando}
@@ -75,9 +77,10 @@ function EditarObraModal({
         </div>
 
         {/*botones para cancelar o guardar cambios*/}
-        <div>
+        <div className={styles.modalActions}>
           <button 
             type="button" 
+            className={styles.modalButton}
             onClick={onClose}
             disabled={procesando}
           >
@@ -86,6 +89,7 @@ function EditarObraModal({
 
           <button
             type="button"
+            className={`${styles.modalButton} ${styles.primaryButton}`}
             onClick={manejarGuardar}
             disabled={procesando || nuevaLista === listaActual}
           >
@@ -97,8 +101,9 @@ function EditarObraModal({
         <div>
           <button 
             type="button" 
+            className={`${styles.modalButton} ${styles.dangerButton}`}
             onClick={() => onEliminar(obra)}
-            disabled = {procesando}
+            disabled={procesando}
           >
             {procesando ? "Procesando..." : "Eliminar de la lista"}
           </button>

@@ -13,7 +13,6 @@ import Viendo from "./pages/Listas/Viendo";
 import ParaVer from "./pages/Listas/ParaVer";
 import Completas from "./pages/Listas/Completas";
 import Abandonadas from "./pages/Listas/Abandonadas";
-import Pausadas from "./pages/Listas/Pausadas";
 import { getCurrentUser, logout } from "./services/auth.api";
 
 function App() {
@@ -131,7 +130,6 @@ function App() {
               <Route path="/listas/para-ver" element={<ParaVer />} />
               <Route path="/listas/completas" element={<Completas />} />
               <Route path="/listas/abandonadas" element={<Abandonadas />} />
-              <Route path="/listas/pausadas" element={<Pausadas />} />
             </Routes>
           </main>
         </div>
