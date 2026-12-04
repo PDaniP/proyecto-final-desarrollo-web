@@ -12,6 +12,9 @@ import {
   removeAnimeFromList,
   moveMangaToList,
   removeMangaFromList,
+  updateAnimeProgress,
+  updateMangaEpisodes,
+  updateMangaVolumes,
 } from "../../services/lists.api";
 
 function TablasListas({
@@ -45,7 +48,7 @@ function TablasListas({
 
 
   //actualizo el progreso de una serie en el estado local
-  const manejarCambioProgreso = (obra, campo, cambio) => {
+  const manejarCambioProgreso = async (obra, campo, cambio) => {
     //vemos si estamos con anime o manga
     const campoId = tipoContenido === "anime" ? "animeid" : "mangaid";
 
@@ -56,32 +59,59 @@ function TablasListas({
       volumes: "volumenesTotales",
     }[campo];
 
+    //guardo el progreso por alguna falla
+    const progresoAnterior = Number(obra[campo]) || 0;
+
+    //calculo el nuevo progreso
+    let nuevoProgreso = Math.max(0, progresoAnterior + cambio);
+
+    //si se conoce el total evito superarlo
+    const total = Number(obra[campoTotal]);
+
+    if (Number.isFinite(total) && total >= 0) {
+      nuevoProgreso = Math.min(nuevoProgreso, total);
+    }
+
+    //si el valor no cambia, no actualizo el servidor
+    if (nuevoProgreso === progresoAnterior) {
+      return;
+    }
+
+    //actualizo el progreso en pantalla
     setDatosLocales((datosAnteriores) =>
-      datosAnteriores.map((obraActual) => {
-        //solo modificamos la serie seleccionada
-        if (obraActual[campoId] !== obra[campoId]) {
-          return obraActual
-        }
-
-        //calculo el nuevo progreso, sin permitir valores negativos
-        let nuevoProgreso = Math.max(
-          0,
-          (Number(obraActual[campo]) || 0) + cambio
-        );
-
-        //si conozco el total evito superarlo
-        const total = Number(obraActual[campoTotal]);
-
-        if (Number.isFinite(total) && total >= 0) {
-          nuevoProgreso = Math.min(nuevoProgreso, total)
-        }
-
-        return {
-          ...obraActual,
-          [campo]: nuevoProgreso,
-        };
-      })
+      datosAnteriores.map((obraActual) =>
+        obraActual[campoId] === obra[campoId]
+          ? {...obraActual, [campo]: nuevoProgreso }
+          : obraActual
+      )
     );
+
+    try {
+      setErrorOperacion("");
+
+      //envio el progreso al endpoind que corresponde
+      if (tipoContenido === "anime") {
+        await updateAnimeProgress(obra, nuevoProgreso);
+      } else if (campo === "episodes") {
+        await updateMangaEpisodes(obra, nuevoProgreso);
+      } else if (campo === "volumes") {
+        await updateMangaVolumes(obra, nuevoProgreso);
+      }
+    } catch (error) {
+      //si falla la peticion, restauro el progreso anterior
+      setDatosLocales((datosAnteriores) =>
+        datosAnteriores.map((obraActual) =>
+          obraActual[campoId] === obra[campoId]
+            ? { ...obraActual, [campo]: progresoAnterior }
+            : obraActual
+        )
+      );
+
+      //informo el error
+      setErrorOperacion(
+        error.message || "No se pudo actualizar el progreso."
+      );
+    }
   };
 
   //obtengo la lista correspondiente al tipo de contenido
@@ -89,61 +119,7 @@ function TablasListas({
     typeof listaActual === "object"
       ? listaActual[tipoContenido]
       : listaActual;
-/*
-  //obtengo el nombre del array correspondiente a cada lista
-  const obtenerNombreLista = (tipo, lista) => {
-    const listas = {
-      anime: {
-        completado: "animeCompletado",
-        enProgreso: "animeEnProgreso",
-        planToWatch: "animePlanToWatch",
-        dropped: "animeDropped",
-      },
-      manga: {
-        completado: "mangaCompletado",
-        enProgreso: "mangaEnProgreso",
-        planToRead: "mangaPlanToRead",
-        dropped: "mangaDropped",
-      },
-    };
 
-    return listas[tipo]?.[lista];
-  };
-*/
-/*
-  //cargo las series correspondientes al tipo y lista elegido
-  const cargarLista = async () => {
-    try {
-      setCargandoLista(true);
-      setErrorCarga("");
-
-      //consulto el back segun tipo de contenido
-      const respuesta = 
-        tipoContenido === "anime"
-          ? await getAnimeList()
-          : await getMangaList();
-
-      //obtengo el nombre del array que necesito
-      const nombreLista = obtenerNombreLista(
-        tipoContenido,
-        listaActualContenido
-      );
-
-      //guardo las obras encontradas o un array vacio
-      setDatosLocales(respuesta?.[nombreLista] ?? []);
-    } catch (error) {
-      setErrorCarga(error.message);
-      setDatosLocales([]);
-    } finally {
-      setCargandoLista(false);
-    }
-  };
-
-  //cargo nuevamente cuando cambia el tipo o la lista elegida
-  useEffect(() => {
-    cargarLista();
-  }, [tipoContenido, listaActualContenido]);
-*/
 
   //cargo la lista al cambiar el tipo de contenido o la liste elegida
   useEffect(() => {
