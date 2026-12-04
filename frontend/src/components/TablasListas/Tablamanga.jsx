@@ -1,6 +1,12 @@
 import styles from "./TablasListas.module.css";
 
-function TablaManga({ datos = [], onEditar }) {
+function TablaManga({ 
+            datos = [], 
+            onEditar,
+            onCambiarProgreso = () => {}, 
+        }) {
+
+
     return (
         <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -40,7 +46,7 @@ function TablaManga({ datos = [], onEditar }) {
                             {/*capitulos*/}
                             <td>
                                 <div className={styles.progress}>
-                                    <button className={styles.progressButton} type="button" aria-label="Reducir capítulos leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Reducir capítulos leídos" onClick={() => onCambiarProgreso(manga, "episodes", -1)}>
                                         -
                                     </button>
 
@@ -49,7 +55,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.capitulosTotales ?? "?"}
                                     </span>
 
-                                    <button className={styles.progressButton} type="button" aria-label="Aumentar capítulos leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Aumentar capítulos leídos" onClick={() => onCambiarProgreso(manga, "episodes", 1)}>
                                         +
                                     </button>
                                 </div>
@@ -58,7 +64,7 @@ function TablaManga({ datos = [], onEditar }) {
                             {/*volumenes*/}
                             <td>
                                 <div className={styles.progress}>
-                                    <button className={styles.progressButton} type="button" aria-label="Reducir volúmenes leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Reducir volúmenes leídos" onClick={() => onCambiarProgreso(manga, "volumes", -1)}>
                                         -
                                     </button>
 
@@ -67,7 +73,7 @@ function TablaManga({ datos = [], onEditar }) {
                                         {manga.volumenesTotales ?? "?"}
                                     </span>
 
-                                    <button className={styles.progressButton} type="button" aria-label="Aumentar volúmenes leídos">
+                                    <button className={styles.progressButton} type="button" aria-label="Aumentar volúmenes leídos" onClick={() => onCambiarProgreso(manga, "volumes", 1)}>
                                         +
                                     </button>
                                 </div>

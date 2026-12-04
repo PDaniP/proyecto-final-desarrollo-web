@@ -44,6 +44,46 @@ function TablasListas({
   const [cargandoLista, setCargandoLista] = useState(false);
 
 
+  //actualizo el progreso de una serie en el estado local
+  const manejarCambioProgreso = (obra, campo, cambio) => {
+    //vemos si estamos con anime o manga
+    const campoId = tipoContenido === "anime" ? "animeid" : "mangaid";
+
+    //buscamos el campo q contiene el total, si esta disponible
+    const campoTotal = {
+      episodes:
+        tipoContenido === "anime" ? "episodiosTotales" : "capitulosTotales",
+      volumes: "volumenesTotales",
+    }[campo];
+
+    setDatosLocales((datosAnteriores) =>
+      datosAnteriores.map((obraActual) => {
+        //solo modificamos la serie seleccionada
+        if (obraActual[campoId] !== obra[campoId]) {
+          return obraActual
+        }
+
+        //calculo el nuevo progreso, sin permitir valores negativos
+        let nuevoProgreso = Math.max(
+          0,
+          (Number(obraActual[campo]) || 0) + cambio
+        );
+
+        //si conozco el total evito superarlo
+        const total = Number(obraActual[campoTotal]);
+
+        if (Number.isFinite(total) && total >= 0) {
+          nuevoProgreso = Math.min(nuevoProgreso, total)
+        }
+
+        return {
+          ...obraActual,
+          [campo]: nuevoProgreso,
+        };
+      })
+    );
+  };
+
   //obtengo la lista correspondiente al tipo de contenido
   const listaActualContenido =
     typeof listaActual === "object"
@@ -382,13 +422,15 @@ function TablasListas({
           <TablaAnime
             datos={datosOrdenados}
             onEditar={abrirModalEditar}
+            onCambiarProgreso={manejarCambioProgreso}
           />
         )}
 
         {modoVista === "tabla" && tipoContenido === "manga" && (
           <TablaManga
             datos={datosOrdenados}
-            onEditar={abrirModalEditar} 
+            onEditar={abrirModalEditar}
+            onCambiarProgreso={manejarCambioProgreso} 
           />
         )}
 
