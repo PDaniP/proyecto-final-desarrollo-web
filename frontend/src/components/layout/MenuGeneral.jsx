@@ -38,14 +38,6 @@ function BookIcon() {
   );
 }
 
-function StarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z" />
-    </svg>
-  );
-}
-
 function PlayIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -60,15 +52,6 @@ function CheckIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" />
       <path d="m8.5 12.5 2.5 2.5 4.5-5" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M10 8v8M14 8v8" />
     </svg>
   );
 }
@@ -97,10 +80,8 @@ const mainLinks = [
 ];
 
 const personalLinks = [
-  { to: "/", label: "Mi Lista", icon: <StarIcon /> },
   { to: "/listas/viendo", label: "Viendo", icon: <PlayIcon /> },
   { to: "/listas/completas", label: "Completados", icon: <CheckIcon /> },
-  { to: "/listas/pausadas", label: "En pausa", icon: <PauseIcon /> },
   { to: "/listas/abandonadas", label: "Desechados", icon: <TrashIcon /> },
   { to: "/listas/para-ver", label: "Planeo ver", icon: <ListIcon /> },
 ];
