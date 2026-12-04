@@ -142,4 +142,58 @@ const eliminarMangaDeLista = async (req, res) => {
     }
 };
 
-export { añadirMangaALista, obtenerListaUsuario, eliminarMangaDeLista };
+const editarListaEpisodios = async (req, res) => {
+    const { mangaId, episodios } = req.body;
+    const { userId } = req.user;
+    if (mangaId < 1) {
+        return res.status(400).json({ error: 'Invalid manga ID provided.' });
+    }
+    try {
+        const userList = await MangaList.findOne({ userId });
+        if (!userList) {
+            return res.status(404).json({ error: 'User list not found.' });
+        }
+        const manga = userList.mangaCompletado.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaEnProgreso.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaPlanToRead.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaDropped.find(manga => manga.mangaid === Number(mangaId));
+        if (!manga) {
+            return res.status(404).json({ error: 'Manga not found in any list.' });
+        }
+        manga.episodes = episodios;
+        await userList.save();
+        return res.status(200).json({ message: 'Episodes updated successfully.' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'An error occurred while updating the episodes.' });
+    }
+};
+
+const editarListaVolumenes = async (req,res) => {
+    const {volumes, mangaId} = req.body;
+    const { userId } = req.user;
+    if (mangaId < 1) {
+        return res.status(400).json({ error: 'Invalid manga ID provided.' });
+    }
+    try {
+        const userList = await MangaList.findOne({ userId });
+        if (!userList) {
+            return res.status(404).json({ error: 'User list not found.' });
+        }
+        const manga = userList.mangaCompletado.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaEnProgreso.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaPlanToRead.find(manga => manga.mangaid === Number(mangaId)) ||
+                      userList.mangaDropped.find(manga => manga.mangaid === Number(mangaId));
+        if (!manga) {
+            return res.status(404).json({ error: 'Manga not found in any list.' });
+        }
+        manga.volumes = volumes;
+        await userList.save();
+        return res.status(200).json({ message: 'Volumes updated successfully.' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'An error occurred while updating the volumes.' });
+    }
+};
+
+export { añadirMangaALista, obtenerListaUsuario, eliminarMangaDeLista, editarListaEpisodios, editarListaVolumenes };

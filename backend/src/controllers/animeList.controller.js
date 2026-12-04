@@ -80,6 +80,30 @@ const añadirAnimeALista = async (req, res) => {
     }
 };
 
+const editar_lista_episodios = async (req,res) => {
+    const {anime_id, episodios} = req.body
+    const { userId } = req.user;
+    try {
+        const userList = await AnimeList.findOne({ userId });
+        if (!userList) {
+            return res.status(404).json({ error: 'User list not found.' });
+        }
+        const anime = userList.animeCompletado.find(anime => anime.animeid === Number(anime_id)) ||
+                      userList.animeEnProgreso.find(anime => anime.animeid === Number(anime_id)) ||
+                      userList.animePlanToWatch.find(anime => anime.animeid === Number(anime_id)) ||
+                      userList.animeDropped.find(anime => anime.animeid === Number(anime_id));
+        if (!anime) {
+            return res.status(404).json({ error: 'Anime not found in any list.' });
+        }
+        anime.episodes = episodios;
+        await userList.save();
+        return res.status(200).json({ message: 'Episodes updated successfully.' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'An error occurred while updating the episodes.' });
+    }
+}
+
 const obtenerListaUsuario = async (req, res) => {
     const { userId } = req.user;
     try {
@@ -139,4 +163,4 @@ const eliminarAnimeDeLista = async (req, res) => {
     }
 };
 
-export { añadirAnimeALista, obtenerListaUsuario, eliminarAnimeDeLista };
+export { añadirAnimeALista, obtenerListaUsuario, eliminarAnimeDeLista, editar_lista_episodios };
