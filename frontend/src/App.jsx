@@ -20,6 +20,7 @@ import Completas from "./pages/Listas/Completas";
 import Abandonadas from "./pages/Listas/Abandonadas";
 import { getCurrentUser, logout } from "./services/auth.api";
 import { useNavigate } from "react-router-dom";
+import Search from "./pages/Search";
 
 function App() {
   const [modalType, setModalType] = useState(null);
@@ -104,12 +105,7 @@ function App() {
               <Route path="/" element={<Home isLoggedIn={Boolean(user)} />} />
               <Route
                 path="/busqueda"
-                element={
-                  <div className="section">
-                    <h1>Busqueda</h1>
-                    <p>Página de búsqueda.</p>
-                  </div>
-                }
+                element={<Search />}
               />
               <Route path="/anime" element={<BrowseAnime />} />
               <Route

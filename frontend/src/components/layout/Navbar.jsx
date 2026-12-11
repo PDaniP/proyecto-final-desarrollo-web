@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./Navbar.module.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function SearchIcon() {
   return (
@@ -22,6 +22,9 @@ function Navbar({
   const [category, setCategory] = useState("Todo");
   const [search, setSearch] = useState("");
 
+  //para navegar a otras paginas desde funciones
+  const navigate = useNavigate();
+
   const wrapperRef = useRef(null);
 
   const handleToggle = () => {
@@ -39,10 +42,23 @@ function Navbar({
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  //proceso la busqueda y navego a la pagina de resultados
   const handleSearch = (e) => {
-    if (e.key === "Enter") {
-      console.log({ search, category });
-    }
+    e.preventDefault();
+
+    //evito realizar busqueda vacia
+    const searchTerm = search.trim();
+
+    if(!searchTerm) return;
+
+    //preparo los parametros para la busqueda
+    const params = new URLSearchParams({
+      search: searchTerm,
+      category: category.toLowerCase(),
+    });
+
+    //navego a la pagina de resultados
+    navigate(`/busqueda?${params.toString()}`);
   };
 
   return (
@@ -54,7 +70,7 @@ function Navbar({
       </div>
 
       <div className="navbar__center">
-        <div className={styles.search}>
+        <form className={styles.search} onSubmit={handleSearch}>
           <select
             className={styles.category}
             value={category}
@@ -63,7 +79,7 @@ function Navbar({
             <option>Todo</option>
             <option>Anime</option>
             <option>Manga</option>
-            <option>Characters</option>
+            {/*<option>Characters</option>*/}
           </select>
 
           <input
@@ -72,18 +88,16 @@ function Navbar({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className={styles.input}
-            onKeyDown={handleSearch}
           />
 
           <button
-            type="button"
+            type="submit"
             className={styles.searchButton}
-            onClick={() => console.log({ search, category })}
             aria-label="Buscar"
           >
             <SearchIcon />
           </button>
-        </div>
+        </form>
       </div>
 
       <div className="navbar__right">
