@@ -105,7 +105,9 @@ function AnimeDetail({ isLoggedIn }) {
         if (active && animeGuardado) {
           setAnimeEnLista(true);
           setEstadoLista(animeGuardado.estado);
-          setEpisodiosVistos(String(animeGuardado.episodiosVistos ?? 0));
+          setEpisodiosVistos(
+            String(animeGuardado.episodes ?? animeGuardado.episodiosVistos ?? 0)
+          );
         }
       } catch (error) {
         if (active && error.message !== "Lista de usuario no encontrada.") {
