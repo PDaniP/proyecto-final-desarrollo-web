@@ -10,7 +10,7 @@ import {getHomeCatalog} from "../services/home.api";
 
 import axios from "axios";
 
-function Home() {
+function Home({ isLoggedIn }) {
 
   //estados para almacenar los animes de cada categoria
   const [animestemporada, setAnimesTemporada] = useState([]);
@@ -118,7 +118,7 @@ function Home() {
 
       <main className={styles.main}>
 
-        <CarruselImagenes animes={banner} />
+        <CarruselImagenes animes={banner} isLoggedIn={isLoggedIn} />
 
         {/*primera fila, temporada actual*/}
         <div className={styles.linea}>

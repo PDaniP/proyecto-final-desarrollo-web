@@ -1,10 +1,14 @@
 import styles from "./CarruselImagenes.module.css";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Modal from "./Modal";
+import AgregarAnimeModal from "./AgregarAnimeModal";
 /*import axios from "axios";*/
 
-function CarruselImagenes({ animes = [] }) {
+function CarruselImagenes({ animes = [], isLoggedIn = false }) {
   /*const [animes, setAnimes] = useState([]);*/
   const [indiceActual, setIndiceActual] = useState(0);
+  const [mostrarModalLista, setMostrarModalLista] = useState(false);
   /*const [animeConBanner, setAnimeConBanner] = useState([]);*/
 
   const animeActual = animes[indiceActual];
@@ -75,8 +79,24 @@ function CarruselImagenes({ animes = [] }) {
           </p>* */}
           </div>
           <div className={styles.carrusel_acciones}>
-            <button className="btn btn-primary">Ver Ahora</button>
-            <button className="btn btn-ghost">Agregar a lista</button>
+            {animeActual && (
+              <Link
+                className="btn btn-primary"
+                to={`/anime/${animeActual.id}`}
+              >
+                Ver ahora
+              </Link>
+            )}
+            {isLoggedIn && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setMostrarModalLista(true)}
+                disabled={!animeActual}
+              >
+                Agregar a lista
+              </button>
+            )}
           </div>
         </div>
         <button className={styles.carrusel_anterior} onClick={anteriorAnime}>
@@ -86,6 +106,16 @@ function CarruselImagenes({ animes = [] }) {
           →
         </button>
       </div>
+
+      <Modal
+        isOpen={mostrarModalLista}
+        onClose={() => setMostrarModalLista(false)}
+      >
+        <AgregarAnimeModal
+          anime={animeActual}
+          onClose={() => setMostrarModalLista(false)}
+        />
+      </Modal>
     </section>
   );
 }

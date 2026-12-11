@@ -101,7 +101,7 @@ function App() {
         <div className="mainContent">
           <main className="main">
             <Routes>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<Home isLoggedIn={Boolean(user)} />} />
               <Route
                 path="/busqueda"
                 element={
@@ -120,7 +120,10 @@ function App() {
                 path="/anime/categoria/:categoria"
                 element={<CategoryResults tipoContenido="anime" />}
               />
-              <Route path="/anime/:id" element={<AnimeDetail />} />
+              <Route
+                path="/anime/:id"
+                element={<AnimeDetail isLoggedIn={Boolean(user)} />}
+              />
               <Route path="/manga" element={<BrowseManga />} />
               <Route
                 path="/manga/categoria/:categoria"

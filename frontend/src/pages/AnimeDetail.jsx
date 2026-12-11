@@ -14,7 +14,7 @@ const opcionesEstado = [
   { valor: "dropped", nombre: "Abandonada", campo: "animeDropped" },
 ];
 
-function AnimeDetail() {
+function AnimeDetail({ isLoggedIn }) {
   const { id } = useParams();
   const [anime, setAnime] = useState(null);
   const [error, setError] = useState("");
@@ -84,7 +84,7 @@ function AnimeDetail() {
     setErrorLista("");
     setMensajeLista("");
 
-    if (!Number.isInteger(animeId) || animeId <= 0) {
+    if (!isLoggedIn || !Number.isInteger(animeId) || animeId <= 0) {
       return () => {
         active = false;
       };
@@ -120,7 +120,7 @@ function AnimeDetail() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, isLoggedIn]);
 
   const guardarEnLista = async (event) => {
     event.preventDefault();
@@ -185,53 +185,59 @@ function AnimeDetail() {
             src={anime.coverImage?.large}
             alt={`Portada de ${anime.title?.romaji ?? "la serie"}`}
           />
-          <form className={styles.formularioLista} onSubmit={guardarEnLista}>
-            <label htmlFor="estadoLista">Estado:</label>
-            <select
-              id="estadoLista"
-              value={estadoLista}
-              onChange={(event) => setEstadoLista(event.target.value)}
-            >
-              {opcionesEstado.map((opcion) => (
-                <option key={opcion.valor} value={opcion.valor}>
-                  {opcion.nombre}
-                </option>
-              ))}
-            </select>
-
-            <label htmlFor="episodiosVistos">Episodios:</label>
-            <div className={styles.controlEpisodios}>
-              <input
-                id="episodiosVistos"
-                type="number"
-                min="0"
-                max={episodiosTotales ?? undefined}
-                step="1"
-                value={episodiosVistos}
-                onChange={(event) => setEpisodiosVistos(event.target.value)}
-              />
-              <span>/ {episodiosTotales ?? "?"}</span>
-              <button
-                type="button"
-                aria-label="Sumar un episodio visto"
-                disabled={
-                  episodiosTotales !== null &&
-                  Number(episodiosVistos) >= episodiosTotales
-                }
-                onClick={() =>
-                  setEpisodiosVistos(String(Number(episodiosVistos) + 1))
-                }
+          {isLoggedIn && (
+            <form className={styles.formularioLista} onSubmit={guardarEnLista}>
+              <label htmlFor="estadoLista">Estado:</label>
+              <select
+                id="estadoLista"
+                value={estadoLista}
+                onChange={(event) => setEstadoLista(event.target.value)}
               >
-                +
-              </button>
-            </div>
+                {opcionesEstado.map((opcion) => (
+                  <option key={opcion.valor} value={opcion.valor}>
+                    {opcion.nombre}
+                  </option>
+                ))}
+              </select>
 
-            <button type="submit" disabled={guardando}>
-              {guardando ? "Guardando..." : animeEnLista ? "Actualizar" : "Guardar"}
-            </button>
-            {errorLista && <p role="alert">{errorLista}</p>}
-            {mensajeLista && <p role="status">{mensajeLista}</p>}
-          </form>
+              <label htmlFor="episodiosVistos">Episodios:</label>
+              <div className={styles.controlEpisodios}>
+                <input
+                  id="episodiosVistos"
+                  type="number"
+                  min="0"
+                  max={episodiosTotales ?? undefined}
+                  step="1"
+                  value={episodiosVistos}
+                  onChange={(event) => setEpisodiosVistos(event.target.value)}
+                />
+                <span>/ {episodiosTotales ?? "?"}</span>
+                <button
+                  type="button"
+                  aria-label="Sumar un episodio visto"
+                  disabled={
+                    episodiosTotales !== null &&
+                    Number(episodiosVistos) >= episodiosTotales
+                  }
+                  onClick={() =>
+                    setEpisodiosVistos(String(Number(episodiosVistos) + 1))
+                  }
+                >
+                  +
+                </button>
+              </div>
+
+              <button type="submit" disabled={guardando}>
+                {guardando
+                  ? "Guardando..."
+                  : animeEnLista
+                    ? "Actualizar"
+                    : "Guardar"}
+              </button>
+              {errorLista && <p role="alert">{errorLista}</p>}
+              {mensajeLista && <p role="status">{mensajeLista}</p>}
+            </form>
+          )}
         </div>
         
         <div className={styles.informacion}>
