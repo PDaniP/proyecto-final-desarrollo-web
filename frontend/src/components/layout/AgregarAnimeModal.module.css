@@ -6,6 +6,13 @@
   padding: clamp(1.25rem, 2vw, 2rem);
 }
 
+:global(.pageShell[data-theme="light"]) .form {
+  --color-text: #1e293b;
+  --color-text-muted: #475569;
+  --color-surface-2: #f1f5f9;
+  color-scheme: light;
+}
+
 .title {
   margin: 0;
   font-size: var(--text-lg);
@@ -34,6 +41,11 @@
   color-scheme: dark;
 }
 
+:global(.pageShell[data-theme="light"]) .select {
+  border-color: #cbd5e1;
+  color-scheme: light;
+}
+
 .select:focus {
   outline: none;
   border-color: rgba(255, 255, 255, 0.2);
@@ -60,6 +72,10 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: var(--color-surface-2);
   color: var(--color-text);
+}
+
+:global(.pageShell[data-theme="light"]) .cancelButton {
+  border-color: #cbd5e1;
 }
 
 .saveButton {
@@ -93,8 +109,16 @@
   color: #ff9b9b;
 }
 
+:global(.pageShell[data-theme="light"]) .error {
+  color: #b91c1c;
+}
+
 .success {
   border: 1px solid rgba(34, 197, 94, 0.3);
   background: rgba(34, 197, 94, 0.08);
   color: #86efac;
+}
+
+:global(.pageShell[data-theme="light"]) .success {
+  color: #15803d;
 }

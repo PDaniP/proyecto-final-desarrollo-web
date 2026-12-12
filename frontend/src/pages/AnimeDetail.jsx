@@ -177,7 +177,7 @@ function AnimeDetail({ isLoggedIn }) {
 
   return (
     <article className={styles.detalle}>
-      <Link className={styles.volver} to="/">
+      <Link className={`${styles.volver} ${styles.serieVolver}`} to="/">
         Volver a home
       </Link>
       <div className={styles.contenido}>
@@ -188,7 +188,10 @@ function AnimeDetail({ isLoggedIn }) {
             alt={`Portada de ${anime.title?.romaji ?? "la serie"}`}
           />
           {isLoggedIn && (
-            <form className={styles.formularioLista} onSubmit={guardarEnLista}>
+            <form
+              className={`${styles.formularioLista} ${styles.serieFormularioLista}`}
+              onSubmit={guardarEnLista}
+            >
               <label htmlFor="estadoLista">Estado:</label>
               <select
                 id="estadoLista"
@@ -242,7 +245,7 @@ function AnimeDetail({ isLoggedIn }) {
           )}
         </div>
         
-        <div className={styles.informacion}>
+        <div className={`${styles.informacion} ${styles.serieInformacion}`}>
           <h1>{anime.title?.romaji ?? "Serie sin título"}</h1>
           {anime.title?.english && <p>{anime.title.english}</p>}
           <p>

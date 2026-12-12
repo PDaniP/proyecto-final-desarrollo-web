@@ -138,3 +138,56 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+:global(.pageShell[data-theme="light"]) .titulo,
+:global(.pageShell[data-theme="light"]) .subtitulo {
+    color: #1e293b;
+}
+
+:global(.pageShell[data-theme="light"]) .subtitulo {
+    border-bottom-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .busqueda,
+:global(.pageShell[data-theme="light"]) .mensaje,
+:global(.pageShell[data-theme="light"]) .paginacion span,
+:global(.pageShell[data-theme="light"]) .campoFormulario label {
+    color: #475569;
+}
+
+:global(.pageShell[data-theme="light"]) .error {
+    color: #b91c1c;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input,
+:global(.pageShell[data-theme="light"]) .campoFormulario select {
+    background-color: #ffffff;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    color-scheme: light;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input::placeholder {
+    color: #64748b;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario option {
+    background-color: #ffffff;
+    color: #1e293b;
+}
+
+:global(.pageShell[data-theme="light"]) .campoFormulario input:focus,
+:global(.pageShell[data-theme="light"]) .campoFormulario select:focus {
+    border-color: #7c3aed;
+    outline: none;
+}
+
+:global(.pageShell[data-theme="light"]) .paginacion button {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+
+:global(.pageShell[data-theme="light"]) .paginacion button:hover:not(:disabled) {
+    background-color: #cbd5e1;
+}

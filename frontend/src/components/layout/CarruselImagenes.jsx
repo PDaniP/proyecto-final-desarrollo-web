@@ -110,6 +110,7 @@ function CarruselImagenes({ animes = [], isLoggedIn = false }) {
       <Modal
         isOpen={mostrarModalLista}
         onClose={() => setMostrarModalLista(false)}
+        themeAware
       >
         <AgregarAnimeModal
           anime={animeActual}

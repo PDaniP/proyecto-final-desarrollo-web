@@ -25,11 +25,22 @@ import Search from "./pages/Search";
 function App() {
   const [modalType, setModalType] = useState(null);
   const [user, setUser] = useState(null);
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem("animanga-theme:guest") === "light" ? "light" : "dark"
+  );
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const userTheme = user
+      ? localStorage.getItem(`animanga-theme:${user.username}`)
+      : null;
+    const guestTheme = localStorage.getItem("animanga-theme:guest");
+    setTheme(userTheme || guestTheme || "dark");
+  }, [user?.username]);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +84,15 @@ function App() {
     setModalType("login");
   };
 
+  const handleToggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const storageKey = user
+      ? `animanga-theme:${user.username}`
+      : "animanga-theme:guest";
+    localStorage.setItem(storageKey, nextTheme);
+    setTheme(nextTheme);
+  };
+
   const handleLogout = async () => {
     setAuthError("");
     try {
@@ -86,10 +106,12 @@ function App() {
   };
 
   return (
-    <div className="pageShell">
+    <div className="pageShell" data-theme={theme}>
       <Navbar
         user={user ? { name: user.username } : null}
+        theme={theme}
         authLoading={authLoading}
+        onToggleTheme={handleToggleTheme}
         onOpenLogin={() => openModal("login")}
         onOpenRegister={() => openModal("register")}
         onLogout={handleLogout}
