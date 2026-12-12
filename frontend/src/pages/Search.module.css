@@ -81,3 +81,60 @@
     color: #c5b8d9;
     font-size: 14px;
 }
+
+/* Formulario de búsqueda */
+.formularioBusqueda {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+/* Contenedor de cada campo */
+.campoFormulario {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 240px;
+    gap: 6px;
+}
+
+/* Etiquetas */
+.campoFormulario label {
+    color: #c5b8d9;
+    font-size: 14px;
+}
+
+/* Campo de texto y selector */
+.campoFormulario input,
+.campoFormulario select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 12px;
+    background-color: #211a30;
+    color: white;
+    border: 1px solid #684d91;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Botón de búsqueda */
+.botonBuscar {
+    padding: 10px 20px;
+    background-color: #493765;
+    color: white;
+    border: 1px solid #684d91;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Efecto hover */
+.botonBuscar:hover:not(:disabled) {
+    background-color: #684d91;
+}
+
+/* Estado deshabilitado */
+.botonBuscar:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
