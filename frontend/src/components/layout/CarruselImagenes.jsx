@@ -45,14 +45,14 @@ function CarruselImagenes({ animes = [], isLoggedIn = false }) {
 
   //esto es para que cambien automaticamente las imagenes del carrusel
   useEffect(() => {
-    if (animes.length === 0) return;
+    if (animes.length === 0 || mostrarModalLista) return;
 
     const intervalo = setInterval(() => {
         setIndiceActual((actual) => (actual + 1) % animes.length);
     }, 5000);
 
     return () => clearInterval(intervalo);
-  }, [animes]);
+  }, [animes, mostrarModalLista]);
 
   return (
     <section className={styles.carrusel}>

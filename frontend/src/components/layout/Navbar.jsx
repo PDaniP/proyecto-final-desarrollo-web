@@ -157,9 +157,9 @@ function Navbar({
 
             {open && (
               <div className={styles.dropdown}>
-                <Link to="/profile" className="btn btn-ghost">
+                {/*<Link to="/profile" className="btn btn-ghost">
                   Perfil
-                </Link>
+                </Link>*/}
                 <button type="button" onClick={onLogout}>
                   Cerrar sesión
                 </button>
