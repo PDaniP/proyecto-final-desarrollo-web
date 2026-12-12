@@ -94,7 +94,6 @@ function Navbar({
             <option>Todo</option>
             <option>Anime</option>
             <option>Manga</option>
-            {/*<option>Characters</option>*/}
           </select>
 
           <input

@@ -46,7 +46,9 @@ function AnimeDetail({ isLoggedIn }) {
 
     const cargarAnime = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/anime/${animeId}`);
+        const response = await axios.get(
+          `http://localhost:3000/anime/${animeId}`,
+        );
         const animeEncontrado = response.data?.data?.Media;
 
         if (tieneGeneroBloqueado(animeEncontrado?.genres)) {
@@ -95,10 +97,12 @@ function AnimeDetail({ isLoggedIn }) {
         const lista = await getAnimeList();
         const animeGuardado = opcionesEstado
           .flatMap(({ valor, campo }) =>
-            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map((entrada) => ({
-              ...entrada,
-              estado: valor,
-            }))
+            (Array.isArray(lista?.[campo]) ? lista[campo] : []).map(
+              (entrada) => ({
+                ...entrada,
+                estado: valor,
+              }),
+            ),
           )
           .find((entrada) => Number(entrada.animeid) === animeId);
 
@@ -106,13 +110,17 @@ function AnimeDetail({ isLoggedIn }) {
           setAnimeEnLista(true);
           setEstadoLista(animeGuardado.estado);
           setEpisodiosVistos(
-            String(animeGuardado.episodes ?? animeGuardado.episodiosVistos ?? 0)
+            String(
+              animeGuardado.episodes ?? animeGuardado.episodiosVistos ?? 0,
+            ),
           );
         }
       } catch (error) {
         if (active && error.message !== "Lista de usuario no encontrada.") {
           console.error("Error al obtener las listas de anime:", error);
-          setErrorLista("No se pudo comprobar si la serie ya está en tus listas.");
+          setErrorLista(
+            "No se pudo comprobar si la serie ya está en tus listas.",
+          );
         }
       }
     };
@@ -145,12 +153,13 @@ function AnimeDetail({ isLoggedIn }) {
       await moveAnimeToList(
         {
           animeid: anime.id,
-          animeTitle: anime.title?.romaji ?? anime.title?.english ?? "Serie sin título",
+          animeTitle:
+            anime.title?.romaji ?? anime.title?.english ?? "Serie sin título",
           animeCoverImage: anime.coverImage?.large ?? "",
           episodiosVistos: episodios,
           episodiosTotales,
         },
-        estadoLista
+        estadoLista,
       );
       setAnimeEnLista(true);
       setMensajeLista("Serie guardada correctamente.");
@@ -244,7 +253,7 @@ function AnimeDetail({ isLoggedIn }) {
             </form>
           )}
         </div>
-        
+
         <div className={`${styles.informacion} ${styles.serieInformacion}`}>
           <h1>{anime.title?.romaji ?? "Serie sin título"}</h1>
           {anime.title?.english && <p>{anime.title.english}</p>}
@@ -263,7 +272,9 @@ function AnimeDetail({ isLoggedIn }) {
             </p>
           )}
           {anime.description && (
-            <p className={styles.descripcion}>{limpiarHTML(anime.description)}</p>
+            <p className={styles.descripcion}>
+              {limpiarHTML(anime.description)}
+            </p>
           )}
         </div>
       </div>

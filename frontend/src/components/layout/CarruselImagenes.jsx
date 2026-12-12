@@ -28,21 +28,6 @@ function CarruselImagenes({ animes = [], isLoggedIn = false }) {
     setIndiceActual((actual) => (actual - 1 + animes.length) % animes.length);
   };
 
-  /*useEffect(() => {
-    const cargarAnimes = async () => {
-      try {
-        const response = await axios.get(
-          "http://localhost:3000/anime/banner",
-        );
-        setAnimes(response.data.data.Page.media);
-        console.log(animes)
-      } catch (error) {
-        console.error("Error al obtener los animes:", error);
-      }
-    };
-    cargarAnimes();
-  }, []);*/
-
   //esto es para que cambien automaticamente las imagenes del carrusel
   useEffect(() => {
     if (animes.length === 0 || mostrarModalLista) return;
@@ -73,10 +58,7 @@ function CarruselImagenes({ animes = [], isLoggedIn = false }) {
           <p className={styles.carrusel_subtitulo}>
             {animeActual?.genres?.join(", ")}
           </p>
-          {/*
-          <p className={styles.carrusel_descripcion}>
-            {animeActual?.description}
-          </p>* */}
+          
           </div>
           <div className={styles.carrusel_acciones}>
             {animeActual && (
