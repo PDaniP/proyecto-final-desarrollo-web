@@ -6,27 +6,34 @@ import { getAnimePage } from "../services/anime.api";
 import { getMangaPage } from "../services/manga.api";
 import styles from "./CategoryResults.module.css";
 
-const cardsPorPagina = 25;
+const cardsPorPagina = 25;//limite de cards por pagina
 
 function CategoryResults({ tipoContenido }) {
+  //obtengo la categoria elegida desde la URL
   const { categoria: slugCategoria } = useParams();
+  //guardo la pagina actual y los resultados obtenidos
   const [pagina, setPagina] = useState(1);
   const [animes, setAnimes] = useState([]);
   const [haySiguientePagina, setHaySiguientePagina] = useState(false);
+  //controlo estados
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  //elijo categoria segun tipo de contenido
   const categorias =
     tipoContenido === "anime" ? animeCategories : mangaCategories;
+  //busco la categoria correspondiente
   const categoria = categorias.find(({ slug }) => slug === slugCategoria);
 
+  //reinicio paginacion al cambiar tipo de contenido o categoria
   useEffect(() => {
     setPagina(1);
   }, [tipoContenido, slugCategoria]);
 
+  //consulto resultados de la categoria elegida
   useEffect(() => {
     let active = true;
-
+    //contolo si la categoria existe
     if (!categoria) {
       setAnimes([]);
       setHaySiguientePagina(false);
@@ -36,7 +43,7 @@ function CategoryResults({ tipoContenido }) {
         active = false;
       };
     }
-
+    //retablezco estados
     setCargando(true);
     setError("");
     setAnimes([]);
@@ -44,6 +51,7 @@ function CategoryResults({ tipoContenido }) {
 
     const cargarPagina = async () => {
       try {
+        //preparo filtros
         const filtros = {
           page: pagina,
           perPage: cardsPorPagina,
@@ -51,11 +59,13 @@ function CategoryResults({ tipoContenido }) {
           genre: categoria.genre,
           status: categoria.status,
         };
+        //consulto pagina segun tipo de contenido
         const resultado =
           tipoContenido === "anime"
             ? await getAnimePage(filtros)
             : await getMangaPage(filtros);
 
+        //guardo resultados y veo si hay pagina siguiente
         if (active) {
           setAnimes(resultado.items);
           setHaySiguientePagina(resultado.hasNextPage);
@@ -80,6 +90,7 @@ function CategoryResults({ tipoContenido }) {
     };
   }, [categoria, pagina, slugCategoria, tipoContenido]);
 
+  //defino la ruta para volver al catalogo correspondiente
   const rutaCatalogo = `/${tipoContenido}`;
 
   return (
@@ -89,12 +100,14 @@ function CategoryResults({ tipoContenido }) {
           <Link className={styles.backLink} to={rutaCatalogo}>
             Volver a {tipoContenido === "anime" ? "Anime" : "Manga"}
           </Link>
+          {/*titulo de la categoria*/}
           <h1 className={styles.title}>
             {categoria?.title ?? "Categoría no encontrada"}
           </h1>
         </div>
       </header>
 
+      {/*mensaje al cargar resultaods*/}
       {cargando && (
         <p className={styles.status} role="status">
           Cargando cards...
@@ -110,6 +123,7 @@ function CategoryResults({ tipoContenido }) {
           No hay obras disponibles en esta categoría.
         </p>
       )}
+      {/*muestro cards si hay resultados*/}
       {!cargando && !error && animes.length > 0 && (
         <MiniCard
           animes={animes}
@@ -117,7 +131,7 @@ function CategoryResults({ tipoContenido }) {
           limit={cardsPorPagina}
         />
       )}
-
+      {/*controles de paginacion*/}
       {categoria && (
         <nav
           className={styles.pagination}

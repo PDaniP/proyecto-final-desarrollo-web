@@ -2,6 +2,7 @@ import { useState } from "react";
 import { moveAnimeToList } from "../../services/lists.api";
 import styles from "./AgregarAnimeModal.module.css";
 
+//defino as listas disponibles para guardar una serie
 const opcionesListas = [
   { valor: "enProgreso", nombre: "Viendo" },
   { valor: "completado", nombre: "Completadas" },
@@ -10,11 +11,14 @@ const opcionesListas = [
 ];
 
 function AgregarAnimeModal({ anime, onClose }) {
+  //guardo la lista elegida y el estado de la operacion
   const [lista, setLista] = useState("enProgreso");
   const [guardando, setGuardando] = useState(false);
+  //controlo mensajes de error y confirmacion
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
 
+  //guardo el anime en la lista seleccionada
   const guardarAnime = async (event) => {
     event.preventDefault();
     setError("");
@@ -22,6 +26,7 @@ function AgregarAnimeModal({ anime, onClose }) {
     setGuardando(true);
 
     try {
+      //envio los datos del anime al backend
       await moveAnimeToList(
         {
           animeid: anime.id,
@@ -41,16 +46,17 @@ function AgregarAnimeModal({ anime, onClose }) {
       setGuardando(false);
     }
   };
-
+  //controlo si se recibio un anime para mostrar el modal
   if (!anime) return null;
 
   return (
     <form className={styles.form} onSubmit={guardarAnime}>
+      {/*titulo del formulario y anime elejido*/}
       <h2 className={styles.title}>Agregar a una lista</h2>
       <p className={styles.animeTitle}>
         {anime.title?.romaji ?? anime.title?.english ?? "Serie sin título"}
       </p>
-
+      {/*selecciono la lista donde se guarda el anime*/}
       <label className={styles.label} htmlFor="listaAnime">
         Lista
       </label>
@@ -67,7 +73,8 @@ function AgregarAnimeModal({ anime, onClose }) {
           </option>
         ))}
       </select>
-
+      
+      {/*mensajes de error y confirmacion*/}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {mensaje && <p className={styles.success} role="status">{mensaje}</p>}
 

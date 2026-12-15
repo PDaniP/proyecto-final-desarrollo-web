@@ -5,15 +5,18 @@ import styles from "./RegisterForm.module.css";
 
 function RegisterForm({ compact = false, onSuccess }) {
   const navigate = useNavigate();
+  //guardo los datos ingresados en el formulario
   const [form, setForm] = useState({
     nombre: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+
+  //controlo errores y envio
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
+  //actualizo datos del formulario
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -22,10 +25,10 @@ function RegisterForm({ compact = false, onSuccess }) {
       [name]: value,
     });
   };
-
+  //controlo el envio del formulario y registro de usuario
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    //verifico que todos los campos esten completos
     if (
       !form.nombre.trim() ||
       !form.email.trim() ||
@@ -35,12 +38,12 @@ function RegisterForm({ compact = false, onSuccess }) {
       setError("Todos los campos son obligatorios");
       return;
     }
-
+    //verifico que la contraseña tenga al menos 6 caracteres
     if (form.password.length < 6) {
       setError("La contraseña debe tener al menos 6 caracteres");
       return;
     }
-
+    //verifico que las contraseñas coincidan
     if (form.password !== form.confirmPassword) {
       setError("Las contraseñas no coinciden");
       return;
@@ -50,12 +53,13 @@ function RegisterForm({ compact = false, onSuccess }) {
     setSubmitting(true);
 
     try {
+      //envio los datos para registrar el usuario
       await register(
         form.nombre.trim(),
         form.email.trim().toLowerCase(),
         form.password
       );
-
+      //ejecuto la funcion o redirijo al login
       if (onSuccess) {
         onSuccess();
       } else {
@@ -79,7 +83,7 @@ function RegisterForm({ compact = false, onSuccess }) {
         <h2 className={styles.title}>Registro</h2>
 
         {error && <p className={styles.error}>{error}</p>}
-
+        {/*input para el nombre de usuario*/}
         <input
           type="text"
           name="nombre"
@@ -90,7 +94,7 @@ function RegisterForm({ compact = false, onSuccess }) {
           onChange={handleChange}
           className={styles.input}
         />
-
+        {/*input para el mail*/}
         <input
           type="email"
           name="email"
@@ -101,7 +105,7 @@ function RegisterForm({ compact = false, onSuccess }) {
           onChange={handleChange}
           className={styles.input}
         />
-
+        {/*input para la contraseña*/}
         <input
           type="password"
           name="password"
@@ -112,7 +116,7 @@ function RegisterForm({ compact = false, onSuccess }) {
           onChange={handleChange}
           className={styles.input}
         />
-
+        {/*input para confirmar contraseña*/}
         <input
           type="password"
           name="confirmPassword"

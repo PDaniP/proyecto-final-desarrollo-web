@@ -6,6 +6,7 @@ import styles from "./AnimeDetail.module.css";
 import { limpiarHTML } from "../utils/limpiarHTML";
 import { tieneGeneroBloqueado } from "../utils/tieneGeneroBloqueado";
 
+//defino los estados para guardar una serie en una lista
 const opcionesEstado = [
   { valor: "enProgreso", nombre: "Viendo", campo: "animeEnProgreso" },
   { valor: "completado", nombre: "Completa", campo: "animeCompletado" },
@@ -15,7 +16,9 @@ const opcionesEstado = [
 ];
 
 function AnimeDetail({ isLoggedIn }) {
+  //obtengo el id de una serie
   const { id } = useParams();
+
   const [anime, setAnime] = useState(null);
   const [error, setError] = useState("");
   const [estadoLista, setEstadoLista] = useState("enProgreso");
@@ -25,11 +28,13 @@ function AnimeDetail({ isLoggedIn }) {
   const [errorLista, setErrorLista] = useState("");
   const [mensajeLista, setMensajeLista] = useState("");
 
+  //obtengo la cantidad de episodios totales
   const episodiosTotales =
     Number.isInteger(anime?.episodes) && anime.episodes > 0
       ? anime.episodes
       : null;
 
+  //consulto el detalle cuando cambia su id
   useEffect(() => {
     let active = true;
     const animeId = Number(id);
@@ -37,6 +42,7 @@ function AnimeDetail({ isLoggedIn }) {
     setAnime(null);
     setError("");
 
+    //veo si el identificador recibido es valido
     if (!Number.isInteger(animeId) || animeId <= 0) {
       setError("El identificador de la serie no es válido.");
       return () => {
@@ -50,7 +56,7 @@ function AnimeDetail({ isLoggedIn }) {
           `http://localhost:3000/anime/${animeId}`,
         );
         const animeEncontrado = response.data?.data?.Media;
-
+        //verifico si esta bloquedo el genero
         if (tieneGeneroBloqueado(animeEncontrado?.genres)) {
           if (active) setError("Este anime no está disponible.");
           return;
@@ -70,22 +76,25 @@ function AnimeDetail({ isLoggedIn }) {
     };
 
     cargarAnime();
-
+    //no actualizo el estado del componente si deja de estar activo
     return () => {
       active = false;
     };
   }, [id]);
 
+  //controlo si el usuario ya tiene la serie en alguna lista
   useEffect(() => {
     let active = true;
     const animeId = Number(id);
 
+    //restablezco los valores del formulario
     setEstadoLista("enProgreso");
     setEpisodiosVistos("0");
     setAnimeEnLista(false);
     setErrorLista("");
     setMensajeLista("");
 
+    //verifico usuario logueado e id valido
     if (!isLoggedIn || !Number.isInteger(animeId) || animeId <= 0) {
       return () => {
         active = false;
@@ -94,7 +103,9 @@ function AnimeDetail({ isLoggedIn }) {
 
     const cargarEstadoLista = async () => {
       try {
+        //obtengo las listas del usuario
         const lista = await getAnimeList();
+        //busco la serie y recupero su estado
         const animeGuardado = opcionesEstado
           .flatMap(({ valor, campo }) =>
             (Array.isArray(lista?.[campo]) ? lista[campo] : []).map(
@@ -106,6 +117,7 @@ function AnimeDetail({ isLoggedIn }) {
           )
           .find((entrada) => Number(entrada.animeid) === animeId);
 
+        //actualizo el formulario 
         if (active && animeGuardado) {
           setAnimeEnLista(true);
           setEstadoLista(animeGuardado.estado);
@@ -126,17 +138,19 @@ function AnimeDetail({ isLoggedIn }) {
     };
 
     cargarEstadoLista();
-
+    //evito actualizar si el estado deja de estar activo
     return () => {
       active = false;
     };
   }, [id, isLoggedIn]);
 
+  //guardo la serie en la lista elegida
   const guardarEnLista = async (event) => {
     event.preventDefault();
     setErrorLista("");
     setMensajeLista("");
 
+    //valido cantidad de episodios ingresados
     const episodios = Number(episodiosVistos);
     if (
       episodiosVistos.trim() === "" ||
@@ -150,6 +164,7 @@ function AnimeDetail({ isLoggedIn }) {
 
     setGuardando(true);
     try {
+      //envio datos de la serie y progreso a la lista elegida
       await moveAnimeToList(
         {
           animeid: anime.id,
@@ -171,6 +186,7 @@ function AnimeDetail({ isLoggedIn }) {
     }
   };
 
+  //muestro un mensaje de error si no se pudo cargar la serie
   if (error) {
     return (
       <section className={styles.detalle}>
@@ -191,16 +207,20 @@ function AnimeDetail({ isLoggedIn }) {
       </Link>
       <div className={styles.contenido}>
         <div className={styles.columnaLateral}>
+          {/*portada*/}
           <img
             className={styles.portada}
             src={anime.coverImage?.large}
             alt={`Portada de ${anime.title?.romaji ?? "la serie"}`}
           />
+
+          {/*muestro el formulario para usuarios logueado*/}
           {isLoggedIn && (
             <form
               className={`${styles.formularioLista} ${styles.serieFormularioLista}`}
               onSubmit={guardarEnLista}
             >
+              {/*selector de lista*/}
               <label htmlFor="estadoLista">Estado:</label>
               <select
                 id="estadoLista"
@@ -214,6 +234,7 @@ function AnimeDetail({ isLoggedIn }) {
                 ))}
               </select>
 
+              {/*episodios*/}
               <label htmlFor="episodiosVistos">Episodios:</label>
               <div className={styles.controlEpisodios}>
                 <input
@@ -226,6 +247,7 @@ function AnimeDetail({ isLoggedIn }) {
                   onChange={(event) => setEpisodiosVistos(event.target.value)}
                 />
                 <span>/ {episodiosTotales ?? "?"}</span>
+                {/*boton para sumar un episodio*/}
                 <button
                   type="button"
                   aria-label="Sumar un episodio visto"
@@ -254,6 +276,7 @@ function AnimeDetail({ isLoggedIn }) {
           )}
         </div>
 
+        {/*informacion de la serie*/}
         <div className={`${styles.informacion} ${styles.serieInformacion}`}>
           <h1>{anime.title?.romaji ?? "Serie sin título"}</h1>
           {anime.title?.english && <p>{anime.title.english}</p>}

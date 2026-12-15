@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./MenuGeneral.module.css";
 
+//iconos
 function HomeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -73,6 +74,7 @@ function ListIcon() {
   );
 }
 
+//links
 const mainLinks = [
   { to: "/", label: "Inicio", icon: <HomeIcon /> },
   { to: "/busqueda", label: "Busqueda", icon: <SearchIcon /> },

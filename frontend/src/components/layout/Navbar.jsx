@@ -84,6 +84,7 @@ function Navbar({
         </Link>
       </div>
 
+      {/*buscador*/}
       <div className="navbar__center">
         <form className={styles.search} onSubmit={handleSearch}>
           <select
@@ -115,6 +116,7 @@ function Navbar({
       </div>
 
       <div className="navbar__right">
+        {/*modo osculo/claro*/}
         <button
           type="button"
           className={styles.themeToggle}
@@ -126,6 +128,7 @@ function Navbar({
           <span>{theme === "dark" ? "Modo claro" : "Modo oscuro"}</span>
         </button>
 
+        {/*botones*/}
         {authLoading ? null : !user ? (
           <div className={`${styles.authActions} gap-sm`}>
             <button

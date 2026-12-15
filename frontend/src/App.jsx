@@ -23,17 +23,21 @@ import { useNavigate } from "react-router-dom";
 import Search from "./pages/Search";
 
 function App() {
+  //controlo que modal mostrar y datos de usuario
   const [modalType, setModalType] = useState(null);
   const [user, setUser] = useState(null);
+  //obtengo y guarod el modo claro/oscuro
   const [theme, setTheme] = useState(() =>
     localStorage.getItem("animanga-theme:guest") === "light" ? "light" : "dark"
   );
+  //estados de estado y mensajes 
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
   const [authNotice, setAuthNotice] = useState("");
 
   const navigate = useNavigate();
 
+  //actualizo modo visula al cambiar usuario
   useEffect(() => {
     const userTheme = user
       ? localStorage.getItem(`animanga-theme:${user.username}`)
@@ -42,6 +46,7 @@ function App() {
     setTheme(userTheme || guestTheme || "dark");
   }, [user?.username]);
 
+  //verifico si hay sesion activa
   useEffect(() => {
     let active = true;
 
@@ -64,26 +69,29 @@ function App() {
     };
   }, []);
 
+  //abro modal
   const openModal = (type) => {
     setAuthNotice("");
     setModalType(type);
   };
+  //cierro modal
   const closeModal = () => {
     setAuthNotice("");
     setModalType(null);
   };
-
+  //actualizo el usuario al iniciar sesion
   const handleLoginSuccess = (currentUser) => {
     setUser(currentUser);
     setAuthError("");
     closeModal();
   };
-
+  //muestro aviso y cambio al formuladio de inicio de sesion
   const handleRegisterSuccess = () => {
     setAuthNotice("Cuenta creada. Inicia sesión con tu nombre de usuario.");
     setModalType("login");
   };
 
+  //cambio el modo y gualdo pref usuario
   const handleToggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     const storageKey = user
@@ -93,6 +101,7 @@ function App() {
     setTheme(nextTheme);
   };
 
+  //cierro sesion y vuelvo a home
   const handleLogout = async () => {
     setAuthError("");
     try {
@@ -107,6 +116,7 @@ function App() {
 
   return (
     <div className="pageShell" data-theme={theme}>
+      {/*barra de navegacion*/}
       <Navbar
         user={user ? { name: user.username } : null}
         theme={theme}
@@ -119,10 +129,12 @@ function App() {
       {authError && <p role="alert">{authError}</p>}
 
       <div className="app">
+        {/*menu principal*/}
         <MenuGeneral isLoggedIn={Boolean(user)} />
 
         <div className="mainContent">
           <main className="main">
+            {/*rutas*/}
             <Routes>
               <Route path="/" element={<Home isLoggedIn={Boolean(user)} />} />
               <Route
@@ -161,7 +173,7 @@ function App() {
           </main>
         </div>
       </div>
-
+      {/*modal segun sea login o registro*/}
       <Modal isOpen={modalType !== null} onClose={closeModal}>
         {modalType === "login" ? (
           <LoginForm

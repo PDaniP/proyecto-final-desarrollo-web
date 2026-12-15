@@ -8,11 +8,13 @@ function CurrentSeasonAnime() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  //consulto series de la temp actual
   useEffect(() => {
     let active = true;
 
     const cargarAnimes = async () => {
       try {
+        //obtengo las series de la temp actual
         const resultado = await getAllCurrentSeasonAnime();
         if (active) setAnimes(resultado);
       } catch (error) {
@@ -44,6 +46,7 @@ function CurrentSeasonAnime() {
       {!cargando && !error && animes.length === 0 && (
         <p>No hay animes disponibles para la temporada actual.</p>
       )}
+      {/*cards de las series obtenidas*/}
       {!cargando && !error && animes.length > 0 && (
         <MiniCard animes={animes} limit={animes.length} />
       )}

@@ -11,7 +11,7 @@ export const getCurrentSeason = async (page = 1, perPage = 50) => {
 
     return response.data.data.Page.media;
 }
-
+//obtengo los animes de la temp actual 
 export const getAllCurrentSeasonAnime = async () => {
     const perPage = 50;
     const animes = [];
@@ -19,6 +19,7 @@ export const getAllCurrentSeasonAnime = async () => {
     let animesDeLaPagina;
 
     do {
+        //consulto los animes de la pagina actual y los agrego al listado
         animesDeLaPagina = await getCurrentSeason(page, perPage);
         animes.push(...animesDeLaPagina);
         page += 1;
@@ -26,7 +27,7 @@ export const getAllCurrentSeasonAnime = async () => {
 
     return animes;
 };
-
+//obtengo los 5 animes mejor puntuados
 export const getTopRatedAnime = async () => {
     const response = await axios.get(
         "http://localhost:3000/anime",
@@ -41,7 +42,7 @@ export const getTopRatedAnime = async () => {
 
     return response.data.data.Page.media;
 }
-
+//obtengo lso 5 animes mas populares de un genero determiando
 export const getAnimeByGenre = async (genre) => {
     const response = await axios.get(
         "http://localhost:3000/anime",
@@ -57,7 +58,7 @@ export const getAnimeByGenre = async (genre) => {
 
     return response.data.data.Page.media;
 }
-
+//obtengo una pagina de anime aplicando los filtros recibidos
 export const getAnimePage = async ({
     page = 1,
     perPage = 25,
@@ -71,6 +72,7 @@ export const getAnimePage = async ({
             params: { page, perPage, sort, genre, search }
         }
     );
+    //verifico que la respursta sea la esperada
     const animePage = response.data?.data?.Page;
 
     if (
@@ -85,7 +87,7 @@ export const getAnimePage = async ({
         hasNextPage: animePage.pageInfo.hasNextPage,
     };
 };
-
+//obtengo el catalogo de animes desde el servidor
 export const getAnimeCatalog = async () => {
     const response = await axios.get("http://localhost:3000/anime/catalog");
     return response.data;

@@ -6,6 +6,7 @@ import styles from "./AnimeDetail.module.css";
 import { limpiarHTML } from "../utils/limpiarHTML";
 import { tieneGeneroBloqueado } from "../utils/tieneGeneroBloqueado";
 
+//estados para guardar mangas en las listas
 const opcionesEstado = [
   { valor: "enProgreso", nombre: "Leyendo", campo: "mangaEnProgreso" },
   { valor: "completado", nombre: "Completo", campo: "mangaCompletado" },
@@ -14,7 +15,9 @@ const opcionesEstado = [
 ];
 
 function MangaDetail() {
+  //id del manga desde la URL
   const { id } = useParams();
+  //estados
   const [manga, setManga] = useState(null);
   const [error, setError] = useState("");
   const [estadoLista, setEstadoLista] = useState("enProgreso");
@@ -25,6 +28,7 @@ function MangaDetail() {
   const [errorLista, setErrorLista] = useState("");
   const [mensajeLista, setMensajeLista] = useState("");
 
+  //obtengo cant total de caps y volumenes
   const capitulosTotales =
     Number.isInteger(manga?.chapters) && manga.chapters > 0
       ? manga.chapters
@@ -34,6 +38,7 @@ function MangaDetail() {
       ? manga.volumes
       : null;
 
+  //consulto el detalle del manga cuando cambia el id
   useEffect(() => {
     let active = true;
     const mangaId = Number(id);
@@ -41,6 +46,7 @@ function MangaDetail() {
     setManga(null);
     setError("");
 
+    //verifico que el id es valido
     if (!Number.isInteger(mangaId) || mangaId <= 0) {
       setError("El identificador del manga no es válido.");
       return () => {
@@ -50,16 +56,18 @@ function MangaDetail() {
 
     const cargarManga = async () => {
       try {
+        //consulto el detalle del manga 
         const response = await axios.get(
           `http://localhost:3000/mangas/${mangaId}`,
         );
         const mangaEncontrado = response.data?.data?.Media;
 
+        //verifico si tiene genero bloqueado
         if (tieneGeneroBloqueado(mangaEncontrado?.genres)) {
           if (active) setError("Este manga no está disponible.");
           return;
         }
-
+        //controlo si se encotro la info
         if (!mangaEncontrado) {
           throw new Error("No se encontró la información de este manga.");
         }
@@ -80,10 +88,13 @@ function MangaDetail() {
     };
   }, [id]);
 
+
+  //controlo si el usuario tiene el manga en alguna lista
   useEffect(() => {
     let active = true;
     const mangaId = Number(id);
 
+    //restablezco valores
     setEstadoLista("enProgreso");
     setCapitulosLeidos("0");
     setVolumenesLeidos("0");
@@ -91,6 +102,7 @@ function MangaDetail() {
     setErrorLista("");
     setMensajeLista("");
 
+    //controlo que el id sea valido
     if (!Number.isInteger(mangaId) || mangaId <= 0) {
       return () => {
         active = false;
@@ -99,7 +111,9 @@ function MangaDetail() {
 
     const cargarEstadoLista = async () => {
       try {
+        //obtengo las listas del usuario
         const lista = await getMangaList();
+        //busco el manga en las listas y obtengo su estado
         const mangaGuardado = opcionesEstado
           .flatMap(({ valor, campo }) =>
             (Array.isArray(lista?.[campo]) ? lista[campo] : []).map(
@@ -111,6 +125,7 @@ function MangaDetail() {
           )
           .find((entrada) => Number(entrada.mangaid) === mangaId);
 
+        //actualizo el formulario cn los datos del manga guardado
         if (active && mangaGuardado) {
           setMangaEnLista(true);
           setEstadoLista(mangaGuardado.estado);
@@ -134,11 +149,14 @@ function MangaDetail() {
     };
   }, [id]);
 
+
+  //guardo el manga en la lista elegida
   const guardarEnLista = async (event) => {
     event.preventDefault();
     setErrorLista("");
     setMensajeLista("");
 
+    //valido cant de caps y volumenes
     const capitulos = Number(capitulosLeidos);
     const volumenes = Number(volumenesLeidos);
     if (
@@ -157,6 +175,7 @@ function MangaDetail() {
 
     setGuardando(true);
     try {
+      //envio los datos a la lista elegida
       await moveMangaToList(
         {
           mangaid: manga.id,
@@ -198,11 +217,13 @@ function MangaDetail() {
       </Link>
       <div className={styles.contenido}>
         <div className={styles.columnaLateral}>
+          {/*portada*/}
           <img
             className={styles.portada}
             src={manga.coverImage?.large}
             alt={`Portada de ${manga.title?.romaji ?? "el manga"}`}
           />
+          {/*formulario*/}
           <form className={styles.formularioLista} onSubmit={guardarEnLista}>
             <label htmlFor="estadoListaManga">Estado:</label>
             <select
@@ -217,6 +238,7 @@ function MangaDetail() {
               ))}
             </select>
 
+            {/*ingreso y acutalizacion de caps */}
             <label htmlFor="capitulosLeidos">Capítulos:</label>
             <div className={styles.controlEpisodios}>
               <input
@@ -243,7 +265,7 @@ function MangaDetail() {
                 +
               </button>
             </div>
-
+            {/*ingreso y actualizacion de volumenes*/}
             <label htmlFor="volumenesLeidos">Volúmenes:</label>
             <div className={styles.controlEpisodios}>
               <input
@@ -270,7 +292,7 @@ function MangaDetail() {
                 +
               </button>
             </div>
-
+            {/*guardar*/}
             <button type="submit" disabled={guardando}>
               {guardando
                 ? "Guardando..."
@@ -283,6 +305,7 @@ function MangaDetail() {
           </form>
         </div>
 
+        {/*info general*/}
         <div className={styles.informacion}>
           <h1>{manga.title?.romaji ?? "Manga sin título"}</h1>
           {manga.title?.english && <p>{manga.title.english}</p>}
@@ -303,6 +326,7 @@ function MangaDetail() {
               <strong>Géneros:</strong> {manga.genres.join(", ")}
             </p>
           )}
+          {/*descripcion con contenido filtrado*/}
           {manga.description && (
             <p className={styles.descripcion}>
               {limpiarHTML(manga.description)}

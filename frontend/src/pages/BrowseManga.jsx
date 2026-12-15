@@ -9,6 +9,7 @@ function BrowseManga() {
   //almaceno los mangas separados por seccion
   const [mangaPorSeccion, setMangaPorSeccion] = useState({});
 
+  //consulto el catalogo de series
   useEffect(() => {
     let active = true;
 

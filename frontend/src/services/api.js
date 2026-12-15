@@ -1,5 +1,6 @@
 const BASE = "/api";
 
+//controlo respuestas del servido y errores
 async function handle(res) {
   if (!res.ok) {
     let msg = res.statusText;

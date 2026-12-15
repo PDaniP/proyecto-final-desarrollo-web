@@ -8,12 +8,14 @@ import { getAnimeCatalog } from "../services/anime.api";
 function BrowseAnime() {
   const [animePorSeccion, setAnimePorSeccion] = useState({});
 
+  //secciones que se muestran en el catalogo
   const secciones = [
     {
       key: "season",
       title: "Temporada actual de anime",
       to: "/anime/temporada-actual",
     },
+    //agrego las categorias disponibles
     ...animeCategories.map(({ slug, title }) => ({
       key: slug,
       title,
@@ -21,11 +23,13 @@ function BrowseAnime() {
     })),
   ];
 
+  //consulto el catalogo de anime cuando se carga el componente
   useEffect(() => {
     let active = true;
 
     const cargarCatalogo = async () => {
       try {
+        //obtengo las series ordenadas por seccion
         const catalogo = await getAnimeCatalog();
 
         if (active) {
